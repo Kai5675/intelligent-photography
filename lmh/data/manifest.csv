@@ -1,0 +1,7 @@
+case_id,scene,scene_version,source,purpose,current,target,subject,complexity,shot_scale,focal_length,image_size,pose_config,scene_config,availability,notes
+api_connect_001,,,web_test,api_connect,images/current.jpg,images/target.jpg,,,na,na,na,,,missing_legacy_placeholder,Historical API placeholder; images were not delivered; excluded from executable cases.
+simple_near_001,simple,v1,blender_render,camera_pair,images/simple_near_start.png,images/simple_near_target.png,cube,simple,near,fixed,1920x1080,near_start/near_target,../scenes/simple/scene.json,available,
+simple_far_001,simple,v1,blender_render,camera_pair,images/simple_far_start.png,images/simple_far_target.png,cube,simple,far,fixed,1920x1080,far_start/far_target,../scenes/simple/scene.json,available,
+stop_001,simple,v1,blender_render,stop_test,images/simple_near_target.png,images/simple_near_target.png,cube,simple,near,fixed,1920x1080,near_target,../scenes/simple/scene.json,available,
+complex_near_001,complex,v1,blender_render,camera_pair,images/complex_near_start.png,images/complex_near_target.png,cube,complex,near,fixed,1920x1080,complex_near_start/complex_near_target,../scenes/complex/scene.json,available,
+complex_far_001,complex,v1,blender_render,camera_pair,images/complex_far_start.png,images/complex_far_target.png,cube,complex,far,fixed,1920x1080,complex_far_start/complex_far_target,../scenes/complex/scene.json,available,

@@ -1,0 +1,3 @@
+# Mock browser Demo; no API client SDK or SSH dependency required.
+-r requirements-core.txt
+gradio==6.33.0

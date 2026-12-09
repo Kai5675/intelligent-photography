@@ -1,0 +1,2 @@
+# Optional SFTP image transport; install into the selected project environment.
+paramiko==4.0.0

@@ -1,0 +1,106 @@
+{
+  "case_id": "hk_color_geometry",
+  "case_scenes": {
+    "hk_color_geometry": "configs/hk-fixture/scenes/hk_color_geometry/scene.json"
+  },
+  "manifest": "configs/hk-fixture/data/manifest.csv",
+  "context": "configs/hk-fixture",
+  "subject": "red_cube",
+  "requirements": [
+    "center",
+    "height_ratio"
+  ],
+  "target_image": "test-results/lmh-photo-20261125-963ca00724/images/frame-9a91a5a3c0-001.png",
+  "limits": {
+    "max_iterations": 1,
+    "patience": 3,
+    "improvement_epsilon": 0.0001,
+    "center_tol": 0.02,
+    "size_tol_abs": 0.01,
+    "size_tol_rel": 0.08,
+    "step_policy": {
+      "mode": "adaptive"
+    }
+  },
+  "live": {
+    "expected_camera": "HK_Stage3_Camera",
+    "expected_meshes": {
+      "Cube": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "HK_Blue_Sphere": {
+        "location": [
+          1.2,
+          -0.5,
+          0.85
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "HK_Green_Cylinder": {
+        "location": [
+          -1.0,
+          2.2,
+          0.75
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "HK_Ground": {
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "HK_Red_Cube": {
+        "location": [
+          -1.5,
+          0.0,
+          0.8
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "HK_Yellow_Cone": {
+        "location": [
+          1.2,
+          1.8,
+          1.2
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "ssh_alias": "workstation",
+    "remote_root": "D:/Virtual_flat/hk/tests"
+  },
+  "scope": "HK colored primitives and conservative proxies from accepted phase5.3, not full mesh collision calibration.",
+  "control_scope": "v3.3 adaptive; real acceptance pending"
+}

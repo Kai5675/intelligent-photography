@@ -1,0 +1,29 @@
+{
+  "case_id": "simple_near_001",
+  "case_scenes": {
+    "simple_near_001": "lmh/scenes/simple/scene.json",
+    "simple_far_001": "lmh/scenes/simple/scene.json",
+    "stop_001": "lmh/scenes/simple/scene.json",
+    "complex_near_001": "lmh/scenes/complex/scene.json",
+    "complex_far_001": "lmh/scenes/complex/scene.json"
+  },
+  "subject": "red_cube",
+  "requirements": [
+    "center",
+    "height_ratio"
+  ],
+  "current_image": "test-results/camera-b4190914bef5/view-a.png",
+  "target_image": "test-results/camera-b4190914bef5/view-b.png",
+  "limits": {
+    "max_iterations": 4,
+    "patience": 3,
+    "improvement_epsilon": 0.0001,
+    "center_tol": 0.05,
+    "size_tol_abs": 0.05,
+    "size_tol_rel": 0,
+    "step_policy": {
+      "mode": "fixed"
+    }
+  },
+  "control_scope": "legacy historical replay"
+}

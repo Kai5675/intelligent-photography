@@ -1,0 +1,2 @@
+# Preserve exact delivery and fixture bytes, including LF/CRLF-sensitive hashes.
+* -text

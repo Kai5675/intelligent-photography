@@ -1,0 +1,159 @@
+{
+  "_note": "Tool signatures from LMH for Agent A. A's Agent reads this file to discover and call tools. Week 1 defines the format; D2 wires real implementations.",
+  "_data_flow": "Model outputs composition goal (see predict.returns) -> goal_to_actions translates to camera motion (see _action_format) -> validate -> preview/step -> score",
+  "_axis_convention": "Agreed with A 2026-11-25. truck = camera local +X (screen right, follows yaw); dolly = camera local -Z (view direction, positive pushes in, follows yaw); tilt = camera local +X (pitch, follows yaw); pan = world +Z (yaw, positive turns camera left / content moves right); pedestal = world +Z (up). Angles degree in/out, radians internal; moves in scene_unit. Full copy in scenes/simple/scene.json.",
+  "_render_output": "Decided with A 2026-12-02 (item 4). reset/step/preview all accept optional filename and output_dir, and all return the REAL path reported by render_image. Generated names: <run_id>_<kind>[_<case_id>]_NNNN.png, numbering from 1, reset counted too. HK must download with the returned path and must NOT reconstruct the filename locally.",
+  "_scene_mapping": "Decided with A 2026-12-02 (item 5, tightened after HK review). For formal cases, manifest.csv scene_config is the single authoritative scene mapping. The manifest header must contain case_id / scene / scene_config / availability; a missing column is an explicit error (DictReader would otherwise read it as empty and let the case through). availability must equal \"available\" exactly: empty or any other value is rejected, never treated as executable. A duplicate case_id is an explicit error as well: the later row would silently override the earlier one and load the wrong scene config. Missing/unreadable/nonexistent config raises an explicit error: no silent fallback to another scene, no skipping bounds/collision checks. Only ad-hoc scene names not present in manifest (e.g. 'simple') resolve by exact scenes/<id>/scene.json.",
+  "RunLogger": {
+    "purpose": "Per-run step logging + trajectory export. events.jsonl logs every event; trajectory.json contains ONLY genuinely committed camera states (from step); preview candidates go to candidates.jsonl separately. Every record carries run_id, plus case_id and scene when provided; case_id and run_id are strictly separate identifiers.",
+    "usage": "from agent_tools import RunLogger; lg=RunLogger(run_id, base_dir=None, case_id=None, scene=None); lg.set_case(case_id, scene); lg.log(event,**fields); lg.record_committed(pose); lg.record_candidate(pose,score); lg.finish()",
+    "output_dir": "runs/<run_id>/"
+  },
+  "run_temp_script": {
+    "enabled": false,
+    "purpose": "DISABLED by default (A 2026-12-02 item 6: scripted path is not enabled this round; basic loop does not depend on it). Set LMH_ENABLE_SCRIPTED=1 to opt in for debugging. When enabled: trusted-script runner (NOT a security sandbox). Exposes only predict/validate/goal_to_actions/preview/step/score/get_camera_pose + materials; preview count is hard-capped, timeout_sec is a post-check that cannot interrupt a running loop (no hard timeout by agreement); allowed_dir is enforced as a write-path constraint (the run dir must land inside it) but the script can still read any file and call MCP, so this is NOT a sandbox; keeps source on failure.",
+    "params": {
+      "code": {"type": "string", "desc": "python source to execute"},
+      "run_id": {"type": "string", "desc": "run folder name, default timestamp"},
+      "case_id": {"type": "string", "desc": "optional case id for logs; kept separate from run_id"},
+      "scene": {"type": "string", "desc": "optional scene name for logs"},
+      "materials": {"type": "object", "desc": "this round's materials passed into script"},
+      "max_previews": {"type": "int", "desc": "max preview calls, default 3"},
+      "timeout_sec": {"type": "number", "desc": "runtime budget (post-check), default 30"},
+      "allowed_dir": {"type": "string", "desc": "optional write-root; the run dir must be inside it"}
+    },
+    "returns": {"ok": "bool", "error": "readable reason or null", "stdout": "captured print", "source": "kept script path", "trajectory": "trajectory.json path", "steps": "committed step count"},
+    "changes_camera": true,
+    "cli": "python agent_tools.py run_script <code_file> [run_id]"
+  },
+  "_image_coord": "Normalized image coords agreed with A/HK: origin top-left, X right, Y down, range 0~1. target_height_ratio = subject bbox height / image height.",
+  "goal_to_actions": {
+    "purpose": "Translation layer: composition goal ->摄影动作. Compares target vs CURRENT composition. Current composition can come from explicit args OR from goal dict (HK VLM adapter emits current+target in ONE call), avoiding two API calls. Emits small steps.",
+    "params": {
+      "goal": {"type": "object", "desc": "composition goal; supports current_center/current_height_ratio/target_center/target_height_ratio. target_* must be finite numbers within 0~1 and target_center exactly [x,y]; bool/string/NaN/inf/extra elements are rejected"},
+      "current_center": {"type": "[x,y]", "desc": "current subject pos; priority over goal.current_center; default [0.5,0.5] only for backward compat — closed loop MUST pass real value. Same strict rule: finite, exactly 2 elements, 0~1"},
+      "current_height_ratio": {"type": "float", "desc": "current subject height ratio; same priority; default 0.5"},
+      "max_actions": {"type": "int", "desc": "max actions, default 3. Strictly a Python int >= 1: 0 / -1 / 1.5 / 2.0 / true / '2' / inf / nan are all rejected as invalid. Floats are rejected even when the value is integral (2.0 != 2), matching HK's int-only contract; never truncated"},
+      "explain": {"type": "bool", "desc": "if True return {status,actions,reason}; status is one of ok/satisfied/invalid/unsupported. ok=actions produced; satisfied=within the separate tolerances (see _tolerance); invalid=shape/type/range error; unsupported=goal lacks target_center and target_height_ratio"},
+      "center_tol": {"type": "float", "desc": "position tolerance (absolute, normalized image coords), default 0.02. Position satisfied iff |dx|,|dy| <= center_tol. Pass 0.05 to reproduce v3.2"},
+      "size_tol_rel": {"type": "float", "desc": "size tolerance RELATIVE to target ratio, default 0.08. Size satisfied iff |dh| <= max(size_tol_abs, size_tol_rel*target_ratio) - small subjects tighten automatically. Pass 0 to reproduce v3.2 absolute-only"},
+      "size_tol_abs": {"type": "float", "desc": "size tolerance absolute floor, default 0.01. Pass 0.05 together with size_tol_rel=0 to reproduce v3.2"},
+      "step_policy": {"type": "object", "desc": "optional step-size policy, see _step_policy. Keys: mode/k_pan/k_tilt/dolly_c/dolly_s/pan_min/pan_max/tilt_min/tilt_max/dolly_min/dolly_max/ch_min. Unknown keys or invalid values (bool/string/NaN/inf/non-positive, dolly_s>1, min>max) are all rejected as invalid"}
+    },
+    "returns": "default: list of {name,value,unit,why}; [] when satisfied or unsupported; ToolError when invalid. explain=True: {status,actions,reason}, never raises",
+    "changes_camera": false,
+    "example": {"call": "goal_to_actions({current_center:[0.36,0.49],current_height_ratio:0.2,target_center:[0.44,0.58],target_height_ratio:0.3}, explain=True)", "return": {"status":"ok","actions":[{"name":"pan","value":3.6,"unit":"degree"}],"reason":""}}
+  },
+  "_tolerance": "Decided with HK 2026-12-03 (final). Separate tolerances: position satisfied iff |dx|,|dy| <= center_tol (absolute, default 0.02 - normalized image coords have an absolute scale); size satisfied iff |dh| <= max(size_tol_abs, size_tol_rel * target_ratio) (default 0.01 / 0.08, RELATIVE to target ratio so small subjects tighten automatically; the old single 0.05 absolute dead zone equals ~18% relative error at target_ratio 0.28, which is exactly what HK measured in the real closed loop). v3.2 behavior is reproducible with center_tol=0.05, size_tol_abs=0.05, size_tol_rel=0 - keep for G1/G3 comparison groups.",
+
+  "_step_policy": "Decided with HK 2026-12-03 (final). mode=adaptive (default): pan/tilt use constant gains (k_pan=45, k_tilt=42 degree per ratio unit, calibrated from HK camera-response data: local inverse response 49.5 / 45.1, gains at 91% / 93%); dolly uses a state-dependent deadbeat S*|dh|/(c*ch^2) with c=0.35 (scene-calibrated: response proportional to ch^2 per the pinhole model, fitted from HK task-E 10-step data, arithmetic mean 0.35279) and S=0.9 (90% correction per round). Output = round(clamp(prop, min, max), 3) with bounds re-checked AFTER rounding (upper limit 0.5006 must not become 0.501) and a guard that rounding never zeroes the value; min <= max validated upfront. mode=fixed reproduces v3.2 steps (pan/tilt 5 degree, dolly 0.5) for G1/G3 groups. dolly_max default 0.5 = end-game fine tuning + tolerance fix; it does NOT promise faster far-to-near travel (HK replay: all 10 task-E states saturate above 0.5); larger caps (1.0/1.5/2.0) are explicit experiment parameters pending HK approval - a scene-permitted limit is not a default. ch < ch_min (0.02) when dolly is needed -> explicit invalid (no epsilon faking a subject measurement); pan/tilt are not blocked. Cap-to-error was REMOVED in v3: under the adaptive formula the proportional step is always below cap (S<1), so cap was mathematically void; anti-overshoot comes from S<1 + state-dependent gain + tolerance stop, limiting reduces risk but does not guarantee no overshoot. ch_min may be lowered (v3.3r2 decision): values below 0.02 are not rejected by parameter validation; precision risk is borne by the caller. If the adaptive dolly denominator underflows to 0 or the intermediate result is non-finite (inf/NaN), the whole call is explicitly invalid (v3.3r2 V33-1, HK reproduced with dolly_c=5e-324 / 1e-320).",
+
+  "_two_layers": "These 6 high-level functions (called by A's Agent) are implemented on top of the Blender MCP low-level tools in blender_mcp_tcp_v2.py (11 tools). Mapping: reset -> set_camera_pose(scene start_pose) + render_image (restore_pose only when allow_restore_pose=True and no scene config); preview -> get_camera_pose + set_camera_pose + render_image + restore baseline; step -> get_camera_pose + set_camera_pose + render_image; scene build -> create_object; get_camera_pose now returns location AND rotation; get_scene_info is a diagnostic tool for inspecting camera/objects/lights. See MCP能力验证结果.md for the full low-level tool list.",
+
+  "predict": {
+    "purpose": "Two-image inference; takes current and target images, returns a composition goal (not camera coordinates)",
+    "params": {
+      "current": {"type": "image_path", "desc": "current rendered image"},
+      "target": {"type": "image_path", "desc": "target image"},
+      "task": {"type": "string", "desc": "task description for this round, may be empty"}
+    },
+    "returns": {
+      "subject": {"type": "string", "desc": "subject name, e.g. coffee_cup"},
+      "target_center": {"type": "[x,y]", "desc": "expected normalized center of subject in frame, 0~1"},
+      "target_height_ratio": {"type": "float", "desc": "expected subject height ratio of frame, 0~1"},
+      "view_angle": {"type": "string", "desc": "expected viewing angle, e.g. front_right"},
+      "camera_height": {"type": "string", "desc": "expected camera height, e.g. slightly_above_subject"},
+      "focal_length_mm": {"type": "number", "desc": "expected focal length in mm; ignore in week 1 if focal length is fixed"}
+    },
+    "changes_camera": false,
+    "errors": ["image read failed", "model response is not valid JSON"],
+    "example": {
+      "call": "predict(current='images/cur.png', target='images/tgt.png', task='move closer to subject')",
+      "return": {"subject": "coffee_cup", "target_center": [0.65, 0.50], "target_height_ratio": 0.60, "view_angle": "front_right", "camera_height": "slightly_above_subject", "focal_length_mm": 50}
+    }
+  },
+
+  "_action_format": {
+    "note": "The program translates the composition goal into a camera motion using the structure below. The model does not emit this; the program does.",
+    "motion_names": {
+      "truck": "move left / right",
+      "dolly": "move forward / backward",
+      "pedestal": "move up / down",
+      "pan": "rotate horizontally",
+      "tilt": "rotate up / down"
+    },
+    "structure": {"name": "motion name", "value": "finite numeric value", "unit": "REQUIRED: scene_unit or degree (no per-motion default; a missing unit is rejected)"},
+    "example": {"name": "pan", "value": 5, "unit": "degree"}
+  },
+
+  "reset": {
+    "purpose": "Reset camera to the start pose of a case",
+    "params": {
+      "case_id": {"type": "string", "desc": "case id, see manifest.csv"},
+      "run_id": {"type": "string", "desc": "optional; with a run id the frame is named <run_id>_reset_<case>_NNNN.png, sequence from 1"},
+      "filename": {"type": "string", "desc": "optional explicit output filename (basename only); overrides the generated name"},
+      "output_dir": {"type": "string", "desc": "optional output directory passed through to render_image"},
+      "allow_restore_pose": {"type": "bool", "desc": "default false. When false, a missing/invalid scene config or a config without start_pose raises; set true only to fall back to the legacy saved pose"}
+    },
+    "returns": {"frame": "REAL image path returned by render_image", "frame_name": "filename actually used", "pose": "start pose from the scene config", "case_id": "echo", "run_id": "echo/active run id", "scene": "scene name from the authoritative manifest mapping", "scene_source": "manifest / exact / missing", "scene_loaded": "bool", "pose_source": "scene = start_pose from config; restore_pose = legacy saved pose, only with allow_restore_pose=True"},
+    "changes_camera": true,
+    "errors": ["case_id not found", "manifest maps the case to a scene whose scene.json is missing or unreadable, or availability != available: raises instead of silently falling back to another scene", "config has no start_pose and allow_restore_pose is false"],
+    "example": {"call": "reset('simple_near_001', run_id='r1')", "return": {"frame": "D:/out/r1_reset_simple_near_001_0001.png", "pose_source": "scene", "scene": "simple", "scene_source": "manifest"}}
+  },
+
+  "preview": {
+    "purpose": "Trial a motion; return candidate frame and temporary pose, then restore the baseline pose (does not change committed state)",
+    "params": {
+      "base_id": {"type": "string", "desc": "baseline case id; used to resolve the scene for bounds/collision checks"},
+      "action": {"type": "object", "desc": "see _action_format; action.name=='stop' is rejected"},
+      "target": {"type": "string", "desc": "optional target image for local scoring"},
+      "run_id": {"type": "string", "desc": "optional; frame named <run_id>_preview_NNNN.png, sequence from 1"},
+      "filename": {"type": "string", "desc": "optional explicit output filename (basename only)"},
+      "output_dir": {"type": "string", "desc": "optional output directory passed through to render_image"}
+    },
+    "returns": {"frame": "REAL candidate image path", "frame_name": "filename actually used", "pose": "temporary pose object", "score": "candidate similarity score or null", "case_id": "echo", "run_id": "echo/active run id"},
+    "changes_camera": false,
+    "errors": ["invalid action", "action.name=='stop' is rejected: stop only ends a round, it is not a camera motion", "scene config missing/invalid: rejected, never silently skips collision checks", "render failed", "render_image returned no path"],
+    "example": {"call": "preview('simple_near_001', {'name':'pan','value':5,'unit':'degree'}, run_id='r1')", "return": {"frame": "D:/out/r1_preview_0001.png", "pose": {}, "score": 0.82}}
+  },
+
+  "step": {
+    "purpose": "Commit a motion and return the new frame and real pose",
+    "params": {
+      "action": {"type": "object", "desc": "see _action_format; unit is required and action.name=='stop' is rejected"},
+      "base_id": {"type": "string", "desc": "case id used to resolve the scene for bounds/collision checks; formal cases must pass it, otherwise validation fails explicitly"},
+      "run_id": {"type": "string", "desc": "optional; frame named <run_id>_step_NNNN.png, sequence from 1"},
+      "filename": {"type": "string", "desc": "optional explicit output filename (basename only)"},
+      "output_dir": {"type": "string", "desc": "optional output directory passed through to render_image"}
+    },
+    "returns": {"frame": "REAL new frame path", "frame_name": "filename actually used", "pose": "committed real pose", "case_id": "echo", "run_id": "echo/active run id"},
+    "changes_camera": true,
+    "errors": ["action rejected by validate (camera not moved)", "action lacks unit: unit is required, there is no per-motion default", "action.name=='stop' is rejected: stop only ends a round", "out of bounds or collision (camera not moved)", "scene config missing/invalid: rejected instead of skipping bounds/collision", "render failure after pose was set: camera may already have moved, no rollback; read back get_camera_pose to confirm actual pose", "render_image returned no path: raises instead of guessing the filename"],
+    "example": {"call": "step({'name':'pan','value':5,'unit':'degree'}, 'simple_near_001', run_id='r1')", "return": {"frame": "D:/out/r1_step_0001.png", "pose": {}}}
+  },
+
+  "validate": {
+    "purpose": "Check action validity: name, finite numbers, unit, step size, scene config, activity bounds, path-obstacle intersection. Bounds/collision use current_pose (real current camera state in closed loop); falls back to scene.start_pose only if not passed. A missing or invalid scene config is an explicit rejection, never a silent skip.",
+    "params": {
+      "base_id": {"type": "string", "desc": "case id; formal cases resolve through manifest.csv scene_config (authoritative); ad-hoc scene names resolve by exact scenes/<id>/scene.json"},
+      "action": {"type": "object", "desc": "see _action_format"},
+      "current_pose": {"type": "object", "desc": {"location": "[x,y,z]", "rotation": "[rx,ry,rz]"}, "desc2": "MUST pass in closed loop so bounds/collision use actual current pose"}
+    },
+    "returns": {"ok": "boolean (valid or not)", "reason": "string (rejection reason)"},
+    "changes_camera": false,
+    "errors": ["missing unit (required)", "value is bool/string/NaN/inf", "action.name=='stop' is not a camera motion", "step too large", "scene config missing/unreadable/availability != available", "scene config lacks activity_bounds or obstacles (empty array must be explicit)", "out of bounds", "endpoints valid but path crosses obstacle"],
+    "example": {"call": "validate('simple_near_001', {'name':'pan','value':5,'unit':'degree'})", "return": {"ok": true, "reason": ""}}
+  },
+
+  "score": {
+    "purpose": "Similarity between frame and target; higher is closer (week 1 baseline: 1 minus mean absolute difference, normalized to 0~1)",
+    "params": {
+      "frame": {"type": "image_path", "desc": "frame to score"},
+      "target": {"type": "image_path", "desc": "target image"}
+    },
+    "returns": {"score": "float 0~1, identical images give 1"},
+    "changes_camera": false,
+    "errors": ["size mismatch", "color space mismatch"],
+    "example": {"call": "score('runs/demo/step_1.png','images/tgt.png')", "return": {"score": 0.85}}
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "scene": "simple",
+  "version": "v1",
+  "unit": "scene_unit",
+  "camera_axes": "Blender XYZ, rotation_euler in radians",
+  "axis_convention": {
+    "truck": "camera local +X (screen right), follows camera yaw",
+    "dolly": "camera local -Z (view direction), positive = push in, follows camera yaw",
+    "pedestal": "world +Z (up)",
+    "pan": "world +Z (yaw), positive = camera turns left / content moves right",
+    "tilt": "camera local +X (pitch), follows camera yaw",
+    "angle_unit": "degree in/out, converted to radians internally",
+    "move_unit": "scene_unit",
+    "note": "truck/dolly/tilt follow camera orientation; pan/pedestal stay on world axes. Agreed with A 2026-11-25."
+  },
+  "start_pose": {
+    "location": [7.3589, -6.9258, 4.9583],
+    "rotation": [1.1093, 0.0, 0.8149]
+  },
+  "activity_bounds": {
+    "x": [-10, 10],
+    "y": [-10, 10],
+    "z": [0, 8]
+  },
+  "obstacles": [
+    {
+      "name": "Box_Obstacle",
+      "center": [2, 2, 1],
+      "half_size": [1, 1, 1]
+    }
+  ],
+  "max_step": {
+    "scene_unit": 2.0,
+    "degree": 15.0
+  },
+  "collision_proxy": true,
+  "focal_length": "fixed",
+  "image_size": [1920, 1080]
+}

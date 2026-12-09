@@ -1,0 +1,7 @@
+{"ts": 1795655665.068, "event": "runner_start", "max_previews": 3, "timeout_sec": 30, "source": "C:\\Users\\27903\\WorkBuddy\\2026-11-23-17-29-09\\runs\\D4_temp_1126\\temp_script.py"}
+{"ts": 1795655665.072, "event": "runner_preview", "base_id": "D4_temp_1126", "action": {"name": "tilt", "value": 5, "unit": "degree"}, "left": 2}
+{"ts": 1795655666.186, "event": "preview_candidate", "location": [7.35890007019043, -6.92579984664917, 4.9583001136779785], "rotation": [1.196566479956589, -0.0, 0.8148999810218811]}
+{"ts": 1795655666.188, "event": "runner_step", "base_id": "D4_temp_1126", "action": {"name": "truck", "value": 0.5, "unit": "scene_unit"}}
+{"ts": 1795655667.003, "event": "step_committed", "location": [7.701870441436768, -6.561971187591553, 4.9583001136779785], "rotation": [1.1093000173568726, 0.0, 0.8148999810218811]}
+{"ts": 1795655667.004, "event": "runner_end", "ok": true, "elapsed": 1.935, "error": null}
+{"ts": 1795655667.005, "event": "finish", "steps": 1}

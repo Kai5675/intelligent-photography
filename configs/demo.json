@@ -1,0 +1,54 @@
+{
+  "scene_label": "HK彩色几何体 · 历史图片",
+  "scene_config": "configs/rehearsal.json",
+  "presets": {
+    "horizontal": {
+      "label": "水平构图调整 · 3轮回放",
+      "initial": "test-results/loop-cd-20261203/D/frames/c99e59a8b0fbeb32ca3f69e7445f8c05da0322ed6419247d255947794c2533db.png",
+      "target": "test-results/loop-cd-20261203/D/frames/c540b6847ef4aa2c409b45e1ccde31751e8c928d4e5d1bc30ed7e41997206a0b.png",
+      "frames": [
+        "test-results/loop-cd-20261203/D/frames/e59655a6934d5f82ea337f3797e151c945402cdf6f098ffb92881dc79566c4e3.png",
+        "test-results/loop-cd-20261203/D/frames/20ed41d947fb9ad2871c28587dea37cf3f7d39a1be32cdc972d8f16e4263e0f5.png",
+        "test-results/loop-cd-20261203/D/frames/f5647d76c31f3318ebc888d93ca286d2bde13831eeede14e136f2834c68dc83e.png"
+      ],
+      "description": "调整红色立方体的水平位置，使构图接近目标图片。"
+    },
+    "combined": {
+      "label": "位置与大小调整 · 2轮回放",
+      "initial": "test-results/loop-cd-20261203/C/frames/f08038b4811ba9afb11558020a7189972326ced815a3a7be9abb1b79d7d8e714.png",
+      "target": "test-results/loop-cd-20261203/C/frames/ae650562e2d82a33bd216c2e806d7aec4d5c93a377297f40f8d536f0d3ce7837.png",
+      "frames": [
+        "test-results/loop-cd-20261203/C/frames/7149d468a03b02ce191ea613effdf7fd4875cf36cd55d03407e0a33a39b890bc.png",
+        "test-results/loop-cd-20261203/C/frames/355e3a6ea073e42d597c1d5fff71a52aa8474e3348734da3292f3572aef8a2e3.png"
+      ],
+      "description": "调整红色立方体的位置和大小，观察pan与dolly的组合。"
+    },
+    "same": {
+      "label": "相同构图 · 零动作",
+      "reuse": "horizontal",
+      "behavior": "same",
+      "description": "当前图片就是目标图片，无需移动相机。"
+    },
+    "stalled": {
+      "label": "无改善 · 安全停止",
+      "reuse": "horizontal",
+      "behavior": "stalled",
+      "description": "图片固定不变，观察连续无改善时的停止机制。"
+    },
+    "failure": {
+      "label": "执行异常 · 状态保护",
+      "reuse": "horizontal",
+      "behavior": "failure",
+      "description": "模拟相机已移动但取图失败，观察旧图和旧评分失效。"
+    }
+  },
+  "control": {
+    "center_tol": 0.05,
+    "size_tol_abs": 0.05,
+    "size_tol_rel": 0,
+    "step_policy": {
+      "mode": "fixed"
+    }
+  },
+  "control_scope": "LMH v3.3 in fixed/legacy-tolerance compatibility mode; historical replay only"
+}

@@ -1,0 +1,10 @@
+# Append this block to your OWN ~/.ssh/config; preserve other Host blocks.
+# Replace every <...> value using current details from the server administrator.
+Host workstation
+    HostName <SERVER_HOST>
+    User <SERVER_USER>
+    Port <CURRENT_SSH_PORT>
+    HostKeyAlias visionlab-workstation
+    StrictHostKeyChecking yes
+    ServerAliveInterval 30
+    ServerAliveCountMax 3

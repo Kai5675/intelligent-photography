@@ -1,0 +1,676 @@
+{
+  "stage": "5.5A E/F response experiment",
+  "status": "STOPPED_NO_AUTOMATIC_RETRY",
+  "api_requests": 0,
+  "tasks": {
+    "E": {
+      "run_id": "hk-92f80a1e5124",
+      "iterations": 4,
+      "stop_reason": "EXECUTION_OR_IMAGE_FAILED",
+      "restoration": {
+        "ok": true,
+        "pose": {
+          "location": [
+            7.0,
+            -10.0,
+            7.0
+          ],
+          "rotation": [
+            1.125658631324768,
+            -2.329530346401043e-08,
+            0.5793262124061584
+          ]
+        },
+        "new_image": false
+      },
+      "result_file": "D:\\video exp\\code\\test-results\\loop-ef-20261203\\E\\result.json",
+      "api_requests": 0
+    }
+  },
+  "limits": {
+    "E_actions": 12,
+    "F_actions": 6,
+    "autonomous_total": 18,
+    "renders_total": 24,
+    "E_target_candidates": 2,
+    "F_target_candidates": 2,
+    "E_preparation_actions": 4,
+    "F_preparation_actions": 2
+  },
+  "source_sha256": {
+    "lmh/agent_tools.py": "6af1905ea82b92b7d662c4e4e8cc09a05b7aa50d622d8861fd3970a972f34c83",
+    "hk_agent/core.py": "f437712992faa95f1c046cb93b79b11805fb45a5f5ee99c78bc8a9c25267acce",
+    "hk_agent/adapters.py": "dc391b5399f52f16e751f953a0aac04750c5598b6a89cc15c2f14984e813ea23",
+    "hk_agent/live.py": "122e6103b6b3af29a2f9ed523a976df88d2c4360c0a6cdcb8481cd11306cebd9",
+    "hk_agent/__main__.py": "46a3718af20745ad841f6a902209395c786e35d4341a0c7eb86ed7730c72f54a",
+    "scripts/verify-live-loop.py": "1ec617bb30b049897f30d076217c4c14d667a2fdc1d17aa6713fbc361869f054",
+    "configs/hk-fixture/scenes/hk_color_geometry/scene.json": "17dc4a7a5aab4872a5d74abd792f5fddffa4624ea023242d2ea45813995b0af5",
+    "configs/hk-fixture/data/manifest.csv": "cee4bacaa8be8ad2036e9b6403bf5ad283d996c996a690017ddc3198d62d671f"
+  },
+  "baseline_reference": {
+    "path": "D:\\video exp\\code\\test-results\\loop-cd-20261203\\C\\frames\\f08038b4811ba9afb11558020a7189972326ced815a3a7be9abb1b79d7d8e714.png",
+    "sha256": "f08038b4811ba9afb11558020a7189972326ced815a3a7be9abb1b79d7d8e714",
+    "size": [
+      512,
+      512
+    ],
+    "source": "LIVE_BLENDER_RENDER_DOWNLOADED_BY_SCP",
+    "source_path": "D:\\video exp\\code\\test-results\\loop-cd-20261203\\C\\downloads\\hk-efadffa9f811-reset-0001.png",
+    "capture_id": "hk-efadffa9f811-reset-0001"
+  },
+  "E_target": {
+    "actions": [
+      {
+        "action": {
+          "name": "dolly",
+          "value": 2,
+          "unit": "scene_unit"
+        },
+        "before": {
+          "location": [
+            7.0,
+            -10.0,
+            7.0
+          ],
+          "rotation": [
+            1.125658631324768,
+            -2.329530346401043e-08,
+            0.5793262124061584
+          ]
+        },
+        "validation": {
+          "ok": true,
+          "reason": ""
+        },
+        "requested": true,
+        "actual_pose": {
+          "location": [
+            6.011777877807617,
+            -8.489432334899902,
+            6.138835906982422
+          ],
+          "rotation": [
+            1.125658631324768,
+            -2.329530346401043e-08,
+            0.5793262124061584
+          ]
+        }
+      },
+      {
+        "action": {
+          "name": "dolly",
+          "value": 2,
+          "unit": "scene_unit"
+        },
+        "before": {
+          "location": [
+            6.011777877807617,
+            -8.489432334899902,
+            6.138835906982422
+          ],
+          "rotation": [
+            1.125658631324768,
+            -2.329530346401043e-08,
+            0.5793262124061584
+          ]
+        },
+        "validation": {
+          "ok": true,
+          "reason": ""
+        },
+        "requested": true,
+        "actual_pose": {
+          "location": [
+            5.023555755615234,
+            -6.978865146636963,
+            5.277671813964844
+          ],
+          "rotation": [
+            1.125658631324768,
+            -2.329530346401043e-08,
+            0.5793262124061584
+          ]
+        }
+      },
+      {
+        "action": {
+          "name": "dolly",
+          "value": 2,
+          "unit": "scene_unit"
+        },
+        "before": {
+          "location": [
+            5.023555755615234,
+            -6.978865146636963,
+            5.277671813964844
+          ],
+          "rotation": [
+            1.125658631324768,
+            -2.329530346401043e-08,
+            0.5793262124061584
+          ]
+        },
+        "validation": {
+          "ok": true,
+          "reason": ""
+        },
+        "requested": true,
+        "actual_pose": {
+          "location": [
+            4.035333633422852,
+            -5.468297958374023,
+            4.416507720947266
+          ],
+          "rotation": [
+            1.125658631324768,
+            -2.329530346401043e-08,
+            0.5793262124061584
+          ]
+        }
+      },
+      {
+        "action": {
+          "name": "pan",
+          "value": 5,
+          "unit": "degree"
+        },
+        "before": {
+          "location": [
+            4.035333633422852,
+            -5.468297958374023,
+            4.416507720947266
+          ],
+          "rotation": [
+            1.125658631324768,
+            -2.329530346401043e-08,
+            0.5793262124061584
+          ]
+        },
+        "validation": {
+          "ok": true,
+          "reason": ""
+        },
+        "requested": true,
+        "actual_pose": {
+          "location": [
+            4.035333633422852,
+            -5.468297958374023,
+            4.416507720947266
+          ],
+          "rotation": [
+            1.125658631324768,
+            -2.329530346401043e-08,
+            0.6665926575660706
+          ]
+        }
+      }
+    ],
+    "candidates": [
+      {
+        "index": 1,
+        "capture": {
+          "capture_id": "hk-7e3f0e385a69-target-0001",
+          "run_id": "hk-7e3f0e385a69",
+          "case_id": "hk_color_geometry",
+          "frame": "D:\\video exp\\code\\test-results\\loop-ef-20261203\\E-target\\hk-7e3f0e385a69-target-0001.png",
+          "pose": {
+            "location": [
+              4.035333633422852,
+              -5.468297958374023,
+              4.416507720947266
+            ],
+            "rotation": [
+              1.125658631324768,
+              -2.329530346401043e-08,
+              0.5793262124061584
+            ]
+          },
+          "remote_path": "D:/Virtual_flat/hk/tests/hk-7e3f0e385a69\\hk-7e3f0e385a69-target-0001.png",
+          "source": "LIVE_BLENDER_RENDER_DOWNLOADED_BY_SCP",
+          "transfer": {
+            "path": "D:\\video exp\\code\\test-results\\loop-ef-20261203\\E-target\\hk-7e3f0e385a69-target-0001.png",
+            "sha256": "e9a2795eb87eed27fc7b4caf7ea70d11d1b9ef6af8613873f17b2cdf67e90887",
+            "bytes": 207190,
+            "size": [
+              512,
+              512
+            ],
+            "seconds_including_manual_auth": 10.8069
+          }
+        },
+        "composition": {
+          "subject": "red_cube",
+          "center": [
+            0.244140625,
+            0.5107421875
+          ],
+          "height_ratio": 0.35546875,
+          "bounds": [
+            0.064453125,
+            0.333984375,
+            0.42578125,
+            0.689453125
+          ]
+        },
+        "difference": {
+          "dx": -0.109375,
+          "dy": 0.0078125,
+          "dh": 0.1484375,
+          "margin": 0.064453125
+        },
+        "accepted": false
+      },
+      {
+        "index": 2,
+        "capture": {
+          "capture_id": "hk-7e3f0e385a69-target-0002",
+          "run_id": "hk-7e3f0e385a69",
+          "case_id": "hk_color_geometry",
+          "frame": "D:\\video exp\\code\\test-results\\loop-ef-20261203\\E-target\\hk-7e3f0e385a69-target-0002.png",
+          "pose": {
+            "location": [
+              4.035333633422852,
+              -5.468297958374023,
+              4.416507720947266
+            ],
+            "rotation": [
+              1.125658631324768,
+              -2.329530346401043e-08,
+              0.6665926575660706
+            ]
+          },
+          "remote_path": "D:/Virtual_flat/hk/tests/hk-7e3f0e385a69\\hk-7e3f0e385a69-target-0002.png",
+          "source": "LIVE_BLENDER_RENDER_DOWNLOADED_BY_SCP",
+          "transfer": {
+            "path": "D:\\video exp\\code\\test-results\\loop-ef-20261203\\E-target\\hk-7e3f0e385a69-target-0002.png",
+            "sha256": "c0b5cd6327c84435b23fdafb6674bf298207f68e77275f5e97d888539ab60f84",
+            "bytes": 206773,
+            "size": [
+              512,
+              512
+            ],
+            "seconds_including_manual_auth": 9.3315
+          }
+        },
+        "composition": {
+          "subject": "red_cube",
+          "center": [
+            0.34765625,
+            0.50390625
+          ],
+          "height_ratio": 0.353515625,
+          "bounds": [
+            0.17578125,
+            0.328125,
+            0.521484375,
+            0.681640625
+          ]
+        },
+        "difference": {
+          "dx": -0.005859375,
+          "dy": 0.0009765625,
+          "dh": 0.146484375,
+          "margin": 0.17578125
+        },
+        "accepted": true
+      }
+    ],
+    "events": [
+      {
+        "event": "render_completed",
+        "capture_id": "hk-7e3f0e385a69-target-0001",
+        "kind": "target",
+        "remote_path": "D:/Virtual_flat/hk/tests/hk-7e3f0e385a69\\hk-7e3f0e385a69-target-0001.png",
+        "pose": {
+          "location": [
+            4.035333633422852,
+            -5.468297958374023,
+            4.416507720947266
+          ],
+          "rotation": [
+            1.125658631324768,
+            -2.329530346401043e-08,
+            0.5793262124061584
+          ]
+        },
+        "tool_seconds": 1.0216
+      },
+      {
+        "event": "capture_downloaded",
+        "capture": {
+          "capture_id": "hk-7e3f0e385a69-target-0001",
+          "run_id": "hk-7e3f0e385a69",
+          "case_id": "hk_color_geometry",
+          "frame": "D:\\video exp\\code\\test-results\\loop-ef-20261203\\E-target\\hk-7e3f0e385a69-target-0001.png",
+          "pose": {
+            "location": [
+              4.035333633422852,
+              -5.468297958374023,
+              4.416507720947266
+            ],
+            "rotation": [
+              1.125658631324768,
+              -2.329530346401043e-08,
+              0.5793262124061584
+            ]
+          },
+          "remote_path": "D:/Virtual_flat/hk/tests/hk-7e3f0e385a69\\hk-7e3f0e385a69-target-0001.png",
+          "source": "LIVE_BLENDER_RENDER_DOWNLOADED_BY_SCP",
+          "transfer": {
+            "path": "D:\\video exp\\code\\test-results\\loop-ef-20261203\\E-target\\hk-7e3f0e385a69-target-0001.png",
+            "sha256": "e9a2795eb87eed27fc7b4caf7ea70d11d1b9ef6af8613873f17b2cdf67e90887",
+            "bytes": 207190,
+            "size": [
+              512,
+              512
+            ],
+            "seconds_including_manual_auth": 10.8069
+          }
+        }
+      },
+      {
+        "event": "render_completed",
+        "capture_id": "hk-7e3f0e385a69-target-0002",
+        "kind": "target",
+        "remote_path": "D:/Virtual_flat/hk/tests/hk-7e3f0e385a69\\hk-7e3f0e385a69-target-0002.png",
+        "pose": {
+          "location": [
+            4.035333633422852,
+            -5.468297958374023,
+            4.416507720947266
+          ],
+          "rotation": [
+            1.125658631324768,
+            -2.329530346401043e-08,
+            0.6665926575660706
+          ]
+        },
+        "tool_seconds": 1.0137
+      },
+      {
+        "event": "capture_downloaded",
+        "capture": {
+          "capture_id": "hk-7e3f0e385a69-target-0002",
+          "run_id": "hk-7e3f0e385a69",
+          "case_id": "hk_color_geometry",
+          "frame": "D:\\video exp\\code\\test-results\\loop-ef-20261203\\E-target\\hk-7e3f0e385a69-target-0002.png",
+          "pose": {
+            "location": [
+              4.035333633422852,
+              -5.468297958374023,
+              4.416507720947266
+            ],
+            "rotation": [
+              1.125658631324768,
+              -2.329530346401043e-08,
+              0.6665926575660706
+            ]
+          },
+          "remote_path": "D:/Virtual_flat/hk/tests/hk-7e3f0e385a69\\hk-7e3f0e385a69-target-0002.png",
+          "source": "LIVE_BLENDER_RENDER_DOWNLOADED_BY_SCP",
+          "transfer": {
+            "path": "D:\\video exp\\code\\test-results\\loop-ef-20261203\\E-target\\hk-7e3f0e385a69-target-0002.png",
+            "sha256": "c0b5cd6327c84435b23fdafb6674bf298207f68e77275f5e97d888539ab60f84",
+            "bytes": 206773,
+            "size": [
+              512,
+              512
+            ],
+            "seconds_including_manual_auth": 9.3315
+          }
+        }
+      },
+      {
+        "event": "baseline_restored",
+        "before": {
+          "location": [
+            4.035333633422852,
+            -5.468297958374023,
+            4.416507720947266
+          ],
+          "rotation": [
+            1.125658631324768,
+            -2.329530346401043e-08,
+            0.6665926575660706
+          ]
+        },
+        "pose": {
+          "location": [
+            7.0,
+            -10.0,
+            7.0
+          ],
+          "rotation": [
+            1.125658631324768,
+            -2.329530346401043e-08,
+            0.5793262124061584
+          ]
+        },
+        "new_image": false
+      }
+    ],
+    "status": "ACCEPTED",
+    "accepted": {
+      "index": 2,
+      "capture": {
+        "capture_id": "hk-7e3f0e385a69-target-0002",
+        "run_id": "hk-7e3f0e385a69",
+        "case_id": "hk_color_geometry",
+        "frame": "D:\\video exp\\code\\test-results\\loop-ef-20261203\\E-target\\hk-7e3f0e385a69-target-0002.png",
+        "pose": {
+          "location": [
+            4.035333633422852,
+            -5.468297958374023,
+            4.416507720947266
+          ],
+          "rotation": [
+            1.125658631324768,
+            -2.329530346401043e-08,
+            0.6665926575660706
+          ]
+        },
+        "remote_path": "D:/Virtual_flat/hk/tests/hk-7e3f0e385a69\\hk-7e3f0e385a69-target-0002.png",
+        "source": "LIVE_BLENDER_RENDER_DOWNLOADED_BY_SCP",
+        "transfer": {
+          "path": "D:\\video exp\\code\\test-results\\loop-ef-20261203\\E-target\\hk-7e3f0e385a69-target-0002.png",
+          "sha256": "c0b5cd6327c84435b23fdafb6674bf298207f68e77275f5e97d888539ab60f84",
+          "bytes": 206773,
+          "size": [
+            512,
+            512
+          ],
+          "seconds_including_manual_auth": 9.3315
+        }
+      },
+      "composition": {
+        "subject": "red_cube",
+        "center": [
+          0.34765625,
+          0.50390625
+        ],
+        "height_ratio": 0.353515625,
+        "bounds": [
+          0.17578125,
+          0.328125,
+          0.521484375,
+          0.681640625
+        ]
+      },
+      "difference": {
+        "dx": -0.005859375,
+        "dy": 0.0009765625,
+        "dh": 0.146484375,
+        "margin": 0.17578125
+      },
+      "accepted": true
+    },
+    "actual_pose_before_restore": {
+      "location": [
+        4.035333633422852,
+        -5.468297958374023,
+        4.416507720947266
+      ],
+      "rotation": [
+        1.125658631324768,
+        -2.329530346401043e-08,
+        0.6665926575660706
+      ]
+    },
+    "restored_pose": {
+      "location": [
+        7.0,
+        -10.0,
+        7.0
+      ],
+      "rotation": [
+        1.125658631324768,
+        -2.329530346401043e-08,
+        0.5793262124061584
+      ]
+    }
+  },
+  "budget": {
+    "actions": {
+      "E-target": 4,
+      "E": 4
+    },
+    "renders": {
+      "E-target": 2,
+      "E": 5
+    }
+  },
+  "error": "E stopped abnormally or without safe restoration; no next task",
+  "actual_counts": {
+    "autonomous_actions": 4,
+    "target_preparation_actions": 4,
+    "renders_completed_reported": 7,
+    "downloads_successful_and_decoded": 6,
+    "downloads_failed": 1,
+    "target_images": 2,
+    "api_requests": 0,
+    "retries": 0,
+    "F_actions": 0,
+    "F_renders": 0
+  },
+  "evaluation": {
+    "E": {
+      "engineering_closed_loop_complete": false,
+      "stop_reason": "EXECUTION_OR_IMAGE_FAILED",
+      "attempted_actions": 4,
+      "complete_response_samples": 3,
+      "last_valid_iteration": 3,
+      "last_valid_height_ratio": 0.23046875,
+      "target_height_ratio": 0.353515625,
+      "last_valid_absolute_height_error": 0.123046875,
+      "last_valid_relative_height_error": 0.34806629834254144,
+      "v32_satisfied_at_last_valid_observation": false,
+      "strict_quality_at_last_valid_observation": false,
+      "proposed_v33_at_last_valid_observation": false,
+      "final_composition_and_score_valid": false
+    },
+    "F": {
+      "status": "NOT_STARTED_AFTER_E_TRANSFER_FAILURE",
+      "tilt_response_samples": 0
+    }
+  },
+  "failure_detail": {
+    "stage": "SCP_DOWNLOAD_AFTER_FOURTH_DOLLY",
+    "scp_exit": 255,
+    "user_reported_stderr": "Permission denied (publickey,password,keyboard-interactive).",
+    "root_cause_beyond_authentication_rejection": "Not established; no authentication investigation or retry",
+    "remote_unretrieved_image": "D:/Virtual_flat/hk/tests/hk-92f80a1e5124/hk-92f80a1e5124-step-0005.png",
+    "missing_image_not_used_for_analysis": true
+  },
+  "final_readback": {
+    "pose": {
+      "location": [
+        7.0,
+        -10.0,
+        7.0
+      ],
+      "rotation": [
+        1.125658631324768,
+        -2.329530346401043e-08,
+        0.5793262124061584
+      ]
+    },
+    "baseline_confirmed": true
+  },
+  "image_verification": [
+    {
+      "path": "test-results\\loop-ef-20261203\\E-target\\hk-7e3f0e385a69-target-0001.png",
+      "sha256": "e9a2795eb87eed27fc7b4caf7ea70d11d1b9ef6af8613873f17b2cdf67e90887",
+      "size": [
+        512,
+        512
+      ],
+      "decoded": true
+    },
+    {
+      "path": "test-results\\loop-ef-20261203\\E-target\\hk-7e3f0e385a69-target-0002.png",
+      "sha256": "c0b5cd6327c84435b23fdafb6674bf298207f68e77275f5e97d888539ab60f84",
+      "size": [
+        512,
+        512
+      ],
+      "decoded": true
+    },
+    {
+      "path": "test-results\\loop-ef-20261203\\E\\downloads\\hk-92f80a1e5124-reset-0001.png",
+      "sha256": "56c673b776e0ad82962c0de34752b3e940fdb5812e890ceb01f3ef5d11595624",
+      "size": [
+        512,
+        512
+      ],
+      "decoded": true
+    },
+    {
+      "path": "test-results\\loop-ef-20261203\\E\\downloads\\hk-92f80a1e5124-step-0002.png",
+      "sha256": "94d3949dbc3cc519962f640dbfa8f239efe582e6263bec8ec71345b3858df1ef",
+      "size": [
+        512,
+        512
+      ],
+      "decoded": true
+    },
+    {
+      "path": "test-results\\loop-ef-20261203\\E\\downloads\\hk-92f80a1e5124-step-0003.png",
+      "sha256": "dcc239ef3bb0e3c917168752865921a6e5a15c8c58c9e0004f6f4b39ab779f17",
+      "size": [
+        512,
+        512
+      ],
+      "decoded": true
+    },
+    {
+      "path": "test-results\\loop-ef-20261203\\E\\downloads\\hk-92f80a1e5124-step-0004.png",
+      "sha256": "db85ea4983f4a5944cc5bf3336a8d4277921761c4f499aa19d95097049e28823",
+      "size": [
+        512,
+        512
+      ],
+      "decoded": true
+    }
+  ],
+  "resource_preflight": {
+    "new_audit_report": "reports/workstation-mcp-audit-20261203-090750.txt",
+    "new_audit_completed": false,
+    "last_completed_report": "reports/workstation-mcp-audit-20261203-083820.txt",
+    "limitations": "Latest SSH audit stalled after password; current resources were not independently refreshed. Only approved serial lightweight Eevee renders used."
+  },
+  "offline_tests": {
+    "passed": 94,
+    "failed": 0,
+    "command": "python -B -X utf8 -m unittest discover -s tests -q -b"
+  },
+  "final_checks": {
+    "baseline_confirmed": true,
+    "F_not_started": true,
+    "within_approved_budget": true,
+    "no_model_calls": true,
+    "no_action_retry": true,
+    "no_authentication_changes": true,
+    "missing_image_not_imputed": true,
+    "all_five_formal_vendor_files_unchanged": true
+  }
+}

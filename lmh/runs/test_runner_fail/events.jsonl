@@ -1,0 +1,6 @@
+{"ts": 1795652299.002, "event": "runner_start", "max_previews": 3, "timeout_sec": 30, "source": "C:\\Users\\27903\\WorkBuddy\\2026-11-23-17-29-09\\runs\\test_runner_fail\\temp_script.py"}
+{"ts": 1795652299.008, "event": "runner_end", "ok": false, "elapsed": 0.005, "error": "ValueError: 故意报错测试"}
+{"ts": 1795652299.009, "event": "finish", "steps": 0}
+{"ts": 1795652360.08, "event": "runner_start", "max_previews": 3, "timeout_sec": 30, "source": "C:\\Users\\27903\\WorkBuddy\\2026-11-23-17-29-09\\runs\\test_runner_fail\\temp_script.py"}
+{"ts": 1795652360.087, "event": "runner_end", "ok": false, "elapsed": 0.004, "error": "ValueError: 故意报错测试"}
+{"ts": 1795652360.088, "event": "finish", "steps": 0}

@@ -1,0 +1,160 @@
+==============================================================================
+【A1-1】manifest 全部有效 case 都能解析到 start_pose
+==============================================================================
+  PASS  simple_near_001                                -> [7.3589, -6.9258, 4.9583]
+  PASS  simple_far_001                                 -> [7.3589, -6.9258, 4.9583]
+  PASS  stop_001                                       -> [7.3589, -6.9258, 4.9583]
+  PASS  complex_near_001                               -> [7.3589, -6.9258, 4.9583]
+  PASS  complex_far_001                                -> [7.3589, -6.9258, 4.9583]
+
+【A1-2】非可执行 case 明确报错（不再返回空配置）
+==============================================================================
+  PASS  api_connect_001 占位用例报错                         -> case api_connect_001 在 manifest 中 availability
+  PASS  D4_temp_1126 无配置报错                             -> 找不到 case D4_temp_1126 的场景配置：manifest 无此 case，s
+  PASS  default 无配置报错                                  -> 找不到 case default 的场景配置：manifest 无此 case，scenes
+
+==============================================================================
+【A1-3】reset 走 manifest 映射；旧存档只在显式允许时使用
+==============================================================================
+  PASS  reset('stop_001') 未调用 restore_pose             -> ['set_camera_pose']
+  PASS  pose_source == scene                           -> scene
+  PASS  scene_source == manifest                       -> manifest
+  PASS  scene == simple                                -> simple
+  PASS  case_id 原样返回                                   
+  PASS  reset(未知 case) 默认报错                            -> 找不到 case D4_temp_1126 的场景配置：manifest 无此 case，s
+  PASS  显式 allow_restore_pose 才退回旧存档                   -> restore_pose / ['restore_pose']
+
+【A1-4】manifest 缺 scene_config 列时直接报错（不按 scene 名猜）
+==============================================================================
+  PASS  旧 13 列 manifest -> 报缺 scene_config             -> manifest 缺必需列 scene_config/availability（C:\Use
+
+【A1-5】manifest 缺 availability 列 / 该列为空 -> 拒绝（HK 2026-12-02 复核）
+==============================================================================
+  PASS  缺 availability 列 -> 报错                         -> manifest 缺必需列 availability（C:\Users\27903\AppD
+  PASS  availability 为空 -> 报错                          -> case simple_near_001 在 manifest 中 availability
+  PASS  缺 scene 列 -> 报错                                -> manifest 缺必需列 scene（C:\Users\27903\AppData\Loc
+  PASS  reset 同样拒绝空 availability                       -> case simple_near_001 在 manifest 中 availability
+  PASS  validate 返回 ok=False                           -> 场景配置缺失或错误，不能跳过边界/碰撞校验: case simple_near_
+
+【A1-6】正常清单仍全部可执行（改动未误伤）
+==============================================================================
+  PASS  simple_near_001 可解析                            
+  PASS  simple_far_001 可解析                             
+  PASS  stop_001 可解析                                   
+  PASS  complex_near_001 可解析                           
+  PASS  complex_far_001 可解析                            
+
+【A1-7】manifest 重复 case_id -> 拒绝（HK 2026-12-02 复核）
+==============================================================================
+  PASS  重复 case_id -> 报错                               -> manifest 里 case_id 'simple_near_001' 重复出现（C:\U
+  PASS  重复时 reset 也拒绝                                  -> manifest 里 case_id 'simple_near_001' 重复出现（C:\U
+
+【A1-8】两份 Schema 必须能被真实 JSON 解析（HK 2026-12-02 复核）
+==============================================================================
+  PASS  interfaces/tools.json 解析                       -> 17 个顶层键
+  PASS  interfaces/tools.json 文本字段可读                   -> 7 段
+  PASS  interfaces/tools.zh.json 解析                    -> 17 个顶层键
+  PASS  interfaces/tools.zh.json 文本字段可读                -> 7 段
+
+==============================================================================
+【A2】goal_to_actions explain 四状态
+==============================================================================
+  PASS  ok        有动作                                  -> status=ok actions=2 reason=
+  PASS  satisfied 已在死区                                 -> status=satisfied actions=0 reason=构图已在死区内，无需移动
+  PASS  invalid   字段形状错                                -> status=invalid actions=0 reason=target_center 必须是 [x, y]
+  PASS  unsupported 缺目标字段                              -> status=unsupported actions=0 reason=不支持的任务：goal 缺 target_cen
+
+默认 list 模式（不传 explain）行为：
+  PASS  unsupported 返回 []（不抛错）                         -> []
+  PASS  satisfied 返回 []                                -> []
+  PASS  invalid 抛 ToolError                            -> target_center 必须是 [x, y] 数组，实际 'abc'
+
+==============================================================================
+【C1】max_actions 预算校验（预算为 0 不得当作 satisfied）
+==============================================================================
+  PASS  max_actions=0    -> invalid                    -> status=invalid actions=0
+  PASS  max_actions=-1   -> invalid                    -> status=invalid actions=0
+  PASS  max_actions='abc' -> invalid                   -> status=invalid actions=0
+  PASS  max_actions=1    -> ok                         -> status=ok actions=1
+  PASS  max_actions=3    -> ok                         -> status=ok actions=2
+  PASS  max_actions=1 只出 1 个动作                         -> 1 个
+  PASS  死区内 + max_actions=0 -> invalid（先校验参数）          -> invalid
+
+==============================================================================
+【C4 / C7】说明文字已落到源码与 Schema
+==============================================================================
+  PASS  run_temp_script 标注受信任脚本原型                      
+  PASS  run_temp_script 写明 allowed_dir 已生效且非沙箱         
+  PASS  run_temp_script 写明默认关闭                         
+  PASS  step 写明失败不回滚                                   
+
+==============================================================================
+【A-DEC】A 2026-12-02 的决定（第 1~7 条）与纠正 1
+==============================================================================
+  PASS  1 拒绝 NaN 中心                                    -> invalid
+  PASS  1 拒绝 inf 中心                                    -> invalid
+  PASS  1 拒绝 越界 1.5                                    -> invalid
+  PASS  1 拒绝 负值 -0.2                                   -> invalid
+  PASS  1 拒绝 字符串 '0.62'                                -> invalid
+  PASS  1 拒绝 布尔 True/False                             -> invalid
+  PASS  1 拒绝 中心 3 个元素                                  -> invalid
+  PASS  1 拒绝 高度是字符串                                    -> invalid
+  PASS  1 拒绝 高度 inf                                    -> invalid
+  PASS  1 合法 0.9 仍然出动作                                 -> ok
+  PASS  2 max_actions=1.5 -> invalid                   -> invalid
+  PASS  2 max_actions=True -> invalid                  -> invalid
+  PASS  2 max_actions='2' -> invalid                   -> invalid
+  PASS  2 max_actions=inf -> invalid                   -> invalid
+  PASS  2 max_actions=nan -> invalid                   -> invalid
+  PASS  2 max_actions=0 -> invalid                     -> invalid
+  PASS  2 max_actions=-3 -> invalid                    -> invalid
+  PASS  2 max_actions=2 正常                             -> ok/2 个
+  PASS  2 max_actions=2.0 -> invalid（HK 只收 int）        -> invalid
+  PASS  1 偏差 0.05000000000000004 判 satisfied           -> satisfied
+  PASS  1 偏差 0.06 仍要移动                                 -> ok
+  PASS  3 validate 缺 unit 不通过                          -> 动作 truck 缺 unit；必须显式给 scene_unit（A 202
+  PASS  3 validate 带 unit 通过                           -> 
+  PASS  3 apply_action 缺 unit 抛错                       -> 动作缺 unit 或单位非法（None）；必须显式给 scene_unit / degree
+  PASS  3 validate 拒绝布尔 value                          -> value 必须是数字（不接受布尔或字符串），实际 True
+  PASS  3 validate 拒绝 stop                             
+  PASS  3 step 拒绝 stop                                 -> stop 是外层终止信号，不要传进 step；本轮结束时调用方直接停止即可
+  PASS  3 preview 拒绝 stop                              -> stop 是外层终止信号，不要传进 preview
+  PASS  4 step 序号从 1                                   -> runT_step_0001.png
+  PASS  4 step 第二次递增                                   -> runT_step_0002.png
+  PASS  4 reset 带 run_id 与 case                        -> runT_reset_simple_0001.png
+  PASS  4 未设 run_id 退回旧名                               
+  PASS  4 目录已有 0007 -> 续到 0008                         -> runS_step_0008.png
+  PASS  4 reset 帧名带 run_id 与 case                      -> runR_reset_simple_near_001_0001.png
+  PASS  4 reset 返回服务端实际路径                              -> D:/fake/runR_reset_simple_near_001_0001.png
+  PASS  4 重复 reset 递增不覆盖                               -> runR_reset_simple_near_001_0002.png
+  PASS  4 step 透传 filename/output_dir                  -> {'filename': 'mine.png', 'output_dir': 'D:/fakeout'}
+  PASS  4 step 返回实际路径                                  -> D:/fakeout/mine.png
+  PASS  4 preview 帧名带 run_id                           -> runP_preview_0001.png
+  PASS  4 filename 带目录被拒                               -> filename 只接受文件名，目录请用 output_dir（实际 '../evil.pn
+  PASS  4 render 未返回 path -> 报错不拼名                     -> render_image 未返回实际图片路径（{'ok': True}）；调用方不能靠拼文件
+  PASS  5 事件带 run_id                                   -> runL
+  PASS  5 事件带 case_id                                  -> simple_near_001
+  PASS  5 事件带 scene                                    -> simple
+  PASS  5 轨迹带 case_id/scene                            -> {'run_id': 'runL', 'case_id': 'simple_near_001', 'scene': 'simple'}
+  PASS  5 run_id 不合法被拒                                 -> run_id 只允许字母、数字与 ._-（且以字母或数字开头），实际 '../evil'
+  PASS  5 case_id 不合法被拒                                -> case_id 只允许字母、数字与 ._-（且以字母或数字开头），实际 '../evil'
+  PASS  5 无场景配置 -> 明确不通过                               -> 场景配置缺失或错误，不能跳过边界/碰撞校验: 找不到 case default 
+  PASS  5 占位用例 -> 明确不通过                                -> 场景配置缺失或错误，不能跳过边界/碰撞校验: case api_connect_
+  PASS  5 配置缺 obstacles -> 明确不通过                       -> 场景配置缺 activity_bounds / obstacles，拒绝跳过边界/碰撞校
+  PASS  6 scripted 默认关闭                                -> scripted 路径按 2026-12-02 约定暂不启用（basic 闭环不依赖它）；如
+  PASS  6 allowed_dir 不存在抛错                            -> allowed_dir 不存在或不是目录: C:\Users\27903\WorkBuddy
+  PASS  6 run 目录落在 allowed_dir 内                       -> C:\Users\27903\AppData\Local\Temp\lmh_selftest_d1s1pkrl\allow\t_ok
+  PASS  6 运行器日志带 case_id/scene                         -> simple_near_001/simple
+  PASS  7 simple 配置无逐图机位字段                             -> ['activity_bounds', 'axis_convention', 'camera_axes', 'collision_proxy']
+  PASS  7 complex 仅单障碍代理                               -> 1 个障碍
+
+==============================================================================
+【原自测】python agent_tools.py validate 的 3 条内置用例
+==============================================================================
+  合法     -> {'ok': True, 'reason': ''}
+  超步长    -> {'ok': False, 'reason': '单步幅度 30.0 degree 超限（最大 15.0）'}
+  停止     -> {'ok': False, 'reason': 'stop 是外层终止信号，只用于结束本轮，不是相机动作；不要传进 validate/step/preview'}
+
+==============================================================================
+结果：PASS 106 / FAIL 0
+==============================================================================

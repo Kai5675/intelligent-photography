@@ -1,0 +1,630 @@
+{
+  "phase": "LMH consolidated delivery integration",
+  "before_files": [
+    {
+      "path": "lmh/agent_tools.py",
+      "bytes": 34609,
+      "sha256": "51186091db3375f7b6483f4e082963c769e78da4b700222c67a682ca10e8e895"
+    },
+    {
+      "path": "lmh/blender_mcp_bridge.py",
+      "bytes": 3405,
+      "sha256": "10b822e099b7c3a63802bdecfb30edd2761ef2011afa1647ffda96c8d54da79d"
+    },
+    {
+      "path": "lmh/blender_mcp_tcp_v2.py",
+      "bytes": 13522,
+      "sha256": "a7ee26f231355e63e757868f7dfcadaf97c54fcb8686939405dc7a21205b887f"
+    },
+    {
+      "path": "lmh/events.jsonl",
+      "bytes": 1004,
+      "sha256": "3a35b2391328d6c7559a1a839cf6302e82e07439236bf3ac6a5b31b36db01852"
+    },
+    {
+      "path": "lmh/HK开发对接说明.md",
+      "bytes": 12714,
+      "sha256": "fef79c9e2821e07843cbac05cdb5142292cdb0b139ae14ec739bc618b10761db"
+    },
+    {
+      "path": "lmh/json/backup_20261125_2008/agent_tools.py",
+      "bytes": 19706,
+      "sha256": "24b318860b8c00acbba521c18bed590d31d29c63b8e19f7d608cb8cc734b52e5"
+    },
+    {
+      "path": "lmh/json/backup_20261125_2008/scene.json",
+      "bytes": 581,
+      "sha256": "d46a9fd10657dc824b22aeee1efab39630f7432f4e3eaed27cb632422e54b13f"
+    },
+    {
+      "path": "lmh/json/backup_20261125_2008/tools.json",
+      "bytes": 5636,
+      "sha256": "ffc032fd36eab89e05aea32081547e2b6b5fc5e029258142288b9ef8943a6978"
+    },
+    {
+      "path": "lmh/json/backup_20261125_2008/tools.zh.json",
+      "bytes": 5591,
+      "sha256": "efa92f90e4b98a600da9a589a10db3d6e7a848da11c54cb05258597267a9fe6a"
+    },
+    {
+      "path": "lmh/json/backup_20261126_0832/agent_tools.py",
+      "bytes": 32035,
+      "sha256": "922b7b1b3ceef8c0e14638a27bb140df71757c0acba4134834580518b957aa39"
+    },
+    {
+      "path": "lmh/json/backup_20261126_0832/scene.json",
+      "bytes": 1154,
+      "sha256": "f1fdeec288a1c19a2b4705b8cb8b4d9183b80e3cabac72d4a66df9e5ba4c57fb"
+    },
+    {
+      "path": "lmh/json/backup_20261126_0832/tools.json",
+      "bytes": 8428,
+      "sha256": "ab5dafd6af5ceb6d57bc3cbb59db397a44b8615222d6d3a9b0d8c7472de77251"
+    },
+    {
+      "path": "lmh/json/backup_20261126_0832/tools.zh.json",
+      "bytes": 8446,
+      "sha256": "59af0dcad6441730aa1a5dedfc8fc1839ec43ba60ce0b3974de72b2fa4294fa9"
+    },
+    {
+      "path": "lmh/json/predict_config.example.json",
+      "bytes": 153,
+      "sha256": "616ac8a469e63d9fd28a9a2e049509da38e1f12752d8f2a94d7da5bc7507e7d2"
+    },
+    {
+      "path": "lmh/json/predict_config.json",
+      "bytes": 153,
+      "sha256": "616ac8a469e63d9fd28a9a2e049509da38e1f12752d8f2a94d7da5bc7507e7d2"
+    },
+    {
+      "path": "lmh/json/runs/D4_normal_1126/candidates.jsonl",
+      "bytes": 358,
+      "sha256": "a32f700fcb14d4cb2a220637406e3984eeacaee327780a22e9458fb88719843a"
+    },
+    {
+      "path": "lmh/json/runs/D4_normal_1126/events.jsonl",
+      "bytes": 1004,
+      "sha256": "3a35b2391328d6c7559a1a839cf6302e82e07439236bf3ac6a5b31b36db01852"
+    },
+    {
+      "path": "lmh/json/runs/D4_normal_1126/trajectory.json",
+      "bytes": 352,
+      "sha256": "e9668080ca1ef57e9b46b8483368ba28ee7094b3b655b9940a6daf871e438aea"
+    },
+    {
+      "path": "lmh/json/runs/D4_temp_1126/candidates.jsonl",
+      "bytes": 154,
+      "sha256": "0c9c7f72ac71a9d0d9c5ac679a667799ec59b773874e92acfb47293b9cf4fa80"
+    },
+    {
+      "path": "lmh/json/runs/D4_temp_1126/events.jsonl",
+      "bytes": 986,
+      "sha256": "e135630a49f8b94338376144148e666555039483a1c06747c1da2843d3704a0a"
+    },
+    {
+      "path": "lmh/json/runs/D4_temp_1126/temp_script.py",
+      "bytes": 376,
+      "sha256": "e1c86eaaeedc19678f605d19e55a645e15fb5334015470b3b2c09b97cee85f3d"
+    },
+    {
+      "path": "lmh/json/runs/D4_temp_1126/trajectory.json",
+      "bytes": 312,
+      "sha256": "dcaee80b792871653fcb294e2dda79e230bdc5067558c1466caa5895fcd86ac2"
+    },
+    {
+      "path": "lmh/json/runs/demo_081811/candidates.jsonl",
+      "bytes": 89,
+      "sha256": "afb14c9f95e97c0bca8f977084a253e0822b99d188f72cdc5e5a2d1f4c673f49"
+    },
+    {
+      "path": "lmh/json/runs/demo_081811/events.jsonl",
+      "bytes": 334,
+      "sha256": "ba3602f1edbd6ad016e5a6ee96a35259a0381f50856d9f0f6c305fac9c35eecf"
+    },
+    {
+      "path": "lmh/json/runs/demo_081811/trajectory.json",
+      "bytes": 239,
+      "sha256": "6d7d2b0e57f794177976f5027f6efde240b65270a0b00350a1303387f2ec4dd1"
+    },
+    {
+      "path": "lmh/json/runs/demo_083529/candidates.jsonl",
+      "bytes": 89,
+      "sha256": "8e97c7dcea3753582594079eb18484c90e8c694ad322203d86b05137ee8f4222"
+    },
+    {
+      "path": "lmh/json/runs/demo_083529/events.jsonl",
+      "bytes": 334,
+      "sha256": "8402c108b65d29480180b32e16c85cee101680506bc9b4c176dabb1961c134e2"
+    },
+    {
+      "path": "lmh/json/runs/demo_083529/trajectory.json",
+      "bytes": 239,
+      "sha256": "8483f58f6c6a42233955a87a4744beb9978dd2eb2b793abd4aabfbe0694e7c43"
+    },
+    {
+      "path": "lmh/json/runs/test_runner_fail/events.jsonl",
+      "bytes": 729,
+      "sha256": "705b043b2bb2c5c1eb9d77b49d8c834401e5f0e7d8641f17e4542daabb3552e0"
+    },
+    {
+      "path": "lmh/json/runs/test_runner_fail/temp_script.py",
+      "bytes": 57,
+      "sha256": "ac8c0eb5ab7d5b39b3c44705a59d634d43fa927ed96545843bdb2c28e862eec1"
+    },
+    {
+      "path": "lmh/json/runs/test_runner_fail/trajectory.json",
+      "bytes": 52,
+      "sha256": "2f33ef5588615457d114d6a8fd242c568a0dbefe10a0c8c92724fc76a2c83131"
+    },
+    {
+      "path": "lmh/json/runs/test_runner_ok/events.jsonl",
+      "bytes": 334,
+      "sha256": "3d2640b7b257e9f20bdfd00c69687567b8b06784697a9694f160b8877a31c358"
+    },
+    {
+      "path": "lmh/json/runs/test_runner_ok/temp_script.py",
+      "bytes": 75,
+      "sha256": "1ae4b358b0852116def4b665174ed9ddbb5934c15a5cf725d4289bd00c066246"
+    },
+    {
+      "path": "lmh/json/runs/test_runner_ok/trajectory.json",
+      "bytes": 50,
+      "sha256": "2cffe0f28ce43ae2f8b16be4477d00bfd168888698688e0d9951c16807af1a95"
+    },
+    {
+      "path": "lmh/json/scenes/complex/scene.json",
+      "bytes": 1398,
+      "sha256": "fa531d4468bf02dd6ed1b675e20f68bb1e785db70ec45b760f4abce4a9e0408d"
+    },
+    {
+      "path": "lmh/json/scenes/simple/scene.json",
+      "bytes": 1154,
+      "sha256": "f1fdeec288a1c19a2b4705b8cb8b4d9183b80e3cabac72d4a66df9e5ba4c57fb"
+    },
+    {
+      "path": "lmh/json/tools.json",
+      "bytes": 9453,
+      "sha256": "e6e63280f5f8e4fc8e9b49ba9ea77e823c4751ad4c4bdeda4d0e158bbb38ce02"
+    },
+    {
+      "path": "lmh/json/tools.zh.json",
+      "bytes": 9383,
+      "sha256": "fc09af1b8dfb22b3b5c20195446286df696eeac9c1074f18e25e519c4d5aafea"
+    },
+    {
+      "path": "lmh/main.py",
+      "bytes": 5566,
+      "sha256": "a91e1b64de0e9e9d5e1130c2ae5cb112c8714f0576c5c6b7a5f1290da41f38ae"
+    },
+    {
+      "path": "lmh/manifest.csv",
+      "bytes": 1066,
+      "sha256": "c58a52e5170699ad90e628184e0f9e9e9c87febf5bff43eb6743cf1db5530bf6"
+    },
+    {
+      "path": "lmh/manifest.zh.xlsx",
+      "bytes": 10197,
+      "sha256": "edb88cfcb44b484a9dd35b3ab17eebcdfdbe9ec916f699a528c08a97d39c780c"
+    },
+    {
+      "path": "lmh/scene.json",
+      "bytes": 1398,
+      "sha256": "fa531d4468bf02dd6ed1b675e20f68bb1e785db70ec45b760f4abce4a9e0408d"
+    },
+    {
+      "path": "lmh/test_picture/complex_far_start.png",
+      "bytes": 1223423,
+      "sha256": "b5a880b1ba86e9e71c71e669788362a4294ff119c92d6fca5d6f9c94d2c20711"
+    },
+    {
+      "path": "lmh/test_picture/complex_far_target.png",
+      "bytes": 1240389,
+      "sha256": "3913009f7dadc8fc15171f8f9d0ebff946ed15f1c5379eda51372e3eed5b2376"
+    },
+    {
+      "path": "lmh/test_picture/complex_near_start.png",
+      "bytes": 1229734,
+      "sha256": "cd32b064a069c53901ac119b8c9a0b481c5d31c18a999c608a36ff6a22b0030f"
+    },
+    {
+      "path": "lmh/test_picture/complex_near_target.png",
+      "bytes": 1230379,
+      "sha256": "51c8e07379516f9322ea79cc46f7297d368165ac6d95d873dbb786fedfb56a9f"
+    },
+    {
+      "path": "lmh/test_picture/complex_scene_check2.png",
+      "bytes": 1210344,
+      "sha256": "6fe7b96d18e7ff1c312907ba52de1236af049825ae6b3e90aeb70cfa40f0e5fd"
+    },
+    {
+      "path": "lmh/test_picture/simple_far_start.png",
+      "bytes": 1225007,
+      "sha256": "0fe2e250c4c1c539916abccf45e10f288337a6e8440de8f4b5b6134f8436929a"
+    },
+    {
+      "path": "lmh/test_picture/simple_far_target.png",
+      "bytes": 1223402,
+      "sha256": "6c1e2466e972d99d5584e4bd9289d68f459b6cbcd610dc9ef732f12d7d3c9be3"
+    },
+    {
+      "path": "lmh/test_picture/simple_near_start.png",
+      "bytes": 1211403,
+      "sha256": "322a1714b848ad35db0eda374203fb6510fe88061158f0ec3d1796e0ef958432"
+    },
+    {
+      "path": "lmh/test_picture/simple_near_target.png",
+      "bytes": 1222675,
+      "sha256": "4bf5738b5d5618bb3d4c785b5458e3bcb6f79387e6a8e4fc11c345c37d3d86ca"
+    },
+    {
+      "path": "lmh/test_picture/simple_start_reset.png",
+      "bytes": 1175422,
+      "sha256": "46a8e335cdaf8b1fcbb89d9141421cadd9784dbdf75143d4fa10b910cf45ac9a"
+    },
+    {
+      "path": "lmh/tools.json",
+      "bytes": 9453,
+      "sha256": "e6e63280f5f8e4fc8e9b49ba9ea77e823c4751ad4c4bdeda4d0e158bbb38ce02"
+    },
+    {
+      "path": "lmh/tools.zh.json",
+      "bytes": 7040,
+      "sha256": "448ca6e3e00203e6b54bba532dfb1b45c46ea356b73bb5f21f41a3a3ac94a9ec"
+    },
+    {
+      "path": "lmh/trajectory.json",
+      "bytes": 352,
+      "sha256": "e9668080ca1ef57e9b46b8483368ba28ee7094b3b655b9940a6daf871e438aea"
+    },
+    {
+      "path": "lmh/接口确认回复给A.md",
+      "bytes": 5330,
+      "sha256": "9f4346fb04fc21bfe984af401199031edf9edc349b36741f3a02f8d213ec60ea"
+    },
+    {
+      "path": "lmh/接口问题回复.md",
+      "bytes": 5281,
+      "sha256": "5e8c7c9e1c056756b093988eb1545bc7112d10a91c4074caf4758ceba2001f13"
+    }
+  ],
+  "selected_tool_source": "lmh/agent_tools.py",
+  "selected_tool_sha256": "51186091db3375f7b6483f4e082963c769e78da4b700222c67a682ca10e8e895",
+  "version_decision": "Root agent_tools includes _load_scene/current_pose/explain, absent from pack backup versions; retained unmodified. Pack interfaces/scenes selected.",
+  "images": {
+    "complex_far_start.png": {
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 1223423
+    },
+    "complex_far_target.png": {
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 1240389
+    },
+    "complex_near_start.png": {
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 1229734
+    },
+    "complex_near_target.png": {
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 1230379
+    },
+    "complex_scene_check2.png": {
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 1210344
+    },
+    "simple_far_start.png": {
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 1225007
+    },
+    "simple_far_target.png": {
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 1223402
+    },
+    "simple_near_start.png": {
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 1211403
+    },
+    "simple_near_target.png": {
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 1222675
+    },
+    "simple_start_reset.png": {
+      "size": [
+        1920,
+        1080
+      ],
+      "bytes": 1175422
+    }
+  },
+  "api_requests": 0,
+  "ssh_requests": 0,
+  "after_files": [
+    {
+      "path": "lmh/agent_tools.py",
+      "bytes": 34609,
+      "sha256": "51186091db3375f7b6483f4e082963c769e78da4b700222c67a682ca10e8e895"
+    },
+    {
+      "path": "lmh/data/images/complex_far_start.png",
+      "bytes": 1223423,
+      "sha256": "b5a880b1ba86e9e71c71e669788362a4294ff119c92d6fca5d6f9c94d2c20711"
+    },
+    {
+      "path": "lmh/data/images/complex_far_target.png",
+      "bytes": 1240389,
+      "sha256": "3913009f7dadc8fc15171f8f9d0ebff946ed15f1c5379eda51372e3eed5b2376"
+    },
+    {
+      "path": "lmh/data/images/complex_near_start.png",
+      "bytes": 1229734,
+      "sha256": "cd32b064a069c53901ac119b8c9a0b481c5d31c18a999c608a36ff6a22b0030f"
+    },
+    {
+      "path": "lmh/data/images/complex_near_target.png",
+      "bytes": 1230379,
+      "sha256": "51c8e07379516f9322ea79cc46f7297d368165ac6d95d873dbb786fedfb56a9f"
+    },
+    {
+      "path": "lmh/data/images/complex_scene_check2.png",
+      "bytes": 1210344,
+      "sha256": "6fe7b96d18e7ff1c312907ba52de1236af049825ae6b3e90aeb70cfa40f0e5fd"
+    },
+    {
+      "path": "lmh/data/images/simple_far_start.png",
+      "bytes": 1225007,
+      "sha256": "0fe2e250c4c1c539916abccf45e10f288337a6e8440de8f4b5b6134f8436929a"
+    },
+    {
+      "path": "lmh/data/images/simple_far_target.png",
+      "bytes": 1223402,
+      "sha256": "6c1e2466e972d99d5584e4bd9289d68f459b6cbcd610dc9ef732f12d7d3c9be3"
+    },
+    {
+      "path": "lmh/data/images/simple_near_start.png",
+      "bytes": 1211403,
+      "sha256": "322a1714b848ad35db0eda374203fb6510fe88061158f0ec3d1796e0ef958432"
+    },
+    {
+      "path": "lmh/data/images/simple_near_target.png",
+      "bytes": 1222675,
+      "sha256": "4bf5738b5d5618bb3d4c785b5458e3bcb6f79387e6a8e4fc11c345c37d3d86ca"
+    },
+    {
+      "path": "lmh/data/images/simple_start_reset.png",
+      "bytes": 1175422,
+      "sha256": "46a8e335cdaf8b1fcbb89d9141421cadd9784dbdf75143d4fa10b910cf45ac9a"
+    },
+    {
+      "path": "lmh/data/manifest.csv",
+      "bytes": 1414,
+      "sha256": "4e10ed565ccde05123e0545858fc18d694fe827605db8c9cadf845812b6c3ce2"
+    },
+    {
+      "path": "lmh/docs/HK开发对接说明.md",
+      "bytes": 12714,
+      "sha256": "fef79c9e2821e07843cbac05cdb5142292cdb0b139ae14ec739bc618b10761db"
+    },
+    {
+      "path": "lmh/docs/manifest-historical.zh.xlsx",
+      "bytes": 10197,
+      "sha256": "edb88cfcb44b484a9dd35b3ab17eebcdfdbe9ec916f699a528c08a97d39c780c"
+    },
+    {
+      "path": "lmh/docs/接口确认回复给A.md",
+      "bytes": 5330,
+      "sha256": "9f4346fb04fc21bfe984af401199031edf9edc349b36741f3a02f8d213ec60ea"
+    },
+    {
+      "path": "lmh/docs/接口问题回复.md",
+      "bytes": 5281,
+      "sha256": "5e8c7c9e1c056756b093988eb1545bc7112d10a91c4074caf4758ceba2001f13"
+    },
+    {
+      "path": "lmh/interfaces/tools.json",
+      "bytes": 9453,
+      "sha256": "e6e63280f5f8e4fc8e9b49ba9ea77e823c4751ad4c4bdeda4d0e158bbb38ce02"
+    },
+    {
+      "path": "lmh/interfaces/tools.zh.json",
+      "bytes": 9383,
+      "sha256": "fc09af1b8dfb22b3b5c20195446286df696eeac9c1074f18e25e519c4d5aafea"
+    },
+    {
+      "path": "lmh/predict_config.example.json",
+      "bytes": 153,
+      "sha256": "616ac8a469e63d9fd28a9a2e049509da38e1f12752d8f2a94d7da5bc7507e7d2"
+    },
+    {
+      "path": "lmh/README.md",
+      "bytes": 7321,
+      "sha256": "eafc3e2ac899dac0889c5efa4a2fb6943d05fad9668ff11246f9d52df5e5f5be"
+    },
+    {
+      "path": "lmh/reference/agent_prototype.py",
+      "bytes": 5542,
+      "sha256": "6a0fab59d02695558839cb71a2593a8aee6ae53f3ee67bda416e60c0e3f8e36f"
+    },
+    {
+      "path": "lmh/runs/D4_normal_1126/candidates.jsonl",
+      "bytes": 358,
+      "sha256": "a32f700fcb14d4cb2a220637406e3984eeacaee327780a22e9458fb88719843a"
+    },
+    {
+      "path": "lmh/runs/D4_normal_1126/events.jsonl",
+      "bytes": 1004,
+      "sha256": "3a35b2391328d6c7559a1a839cf6302e82e07439236bf3ac6a5b31b36db01852"
+    },
+    {
+      "path": "lmh/runs/D4_normal_1126/trajectory.json",
+      "bytes": 352,
+      "sha256": "e9668080ca1ef57e9b46b8483368ba28ee7094b3b655b9940a6daf871e438aea"
+    },
+    {
+      "path": "lmh/runs/D4_temp_1126/candidates.jsonl",
+      "bytes": 154,
+      "sha256": "0c9c7f72ac71a9d0d9c5ac679a667799ec59b773874e92acfb47293b9cf4fa80"
+    },
+    {
+      "path": "lmh/runs/D4_temp_1126/events.jsonl",
+      "bytes": 986,
+      "sha256": "e135630a49f8b94338376144148e666555039483a1c06747c1da2843d3704a0a"
+    },
+    {
+      "path": "lmh/runs/D4_temp_1126/temp_script.py",
+      "bytes": 376,
+      "sha256": "e1c86eaaeedc19678f605d19e55a645e15fb5334015470b3b2c09b97cee85f3d"
+    },
+    {
+      "path": "lmh/runs/D4_temp_1126/trajectory.json",
+      "bytes": 312,
+      "sha256": "dcaee80b792871653fcb294e2dda79e230bdc5067558c1466caa5895fcd86ac2"
+    },
+    {
+      "path": "lmh/runs/demo_081811/candidates.jsonl",
+      "bytes": 89,
+      "sha256": "afb14c9f95e97c0bca8f977084a253e0822b99d188f72cdc5e5a2d1f4c673f49"
+    },
+    {
+      "path": "lmh/runs/demo_081811/events.jsonl",
+      "bytes": 334,
+      "sha256": "ba3602f1edbd6ad016e5a6ee96a35259a0381f50856d9f0f6c305fac9c35eecf"
+    },
+    {
+      "path": "lmh/runs/demo_081811/trajectory.json",
+      "bytes": 239,
+      "sha256": "6d7d2b0e57f794177976f5027f6efde240b65270a0b00350a1303387f2ec4dd1"
+    },
+    {
+      "path": "lmh/runs/demo_083529/candidates.jsonl",
+      "bytes": 89,
+      "sha256": "8e97c7dcea3753582594079eb18484c90e8c694ad322203d86b05137ee8f4222"
+    },
+    {
+      "path": "lmh/runs/demo_083529/events.jsonl",
+      "bytes": 334,
+      "sha256": "8402c108b65d29480180b32e16c85cee101680506bc9b4c176dabb1961c134e2"
+    },
+    {
+      "path": "lmh/runs/demo_083529/trajectory.json",
+      "bytes": 239,
+      "sha256": "8483f58f6c6a42233955a87a4744beb9978dd2eb2b793abd4aabfbe0694e7c43"
+    },
+    {
+      "path": "lmh/runs/test_runner_fail/events.jsonl",
+      "bytes": 729,
+      "sha256": "705b043b2bb2c5c1eb9d77b49d8c834401e5f0e7d8641f17e4542daabb3552e0"
+    },
+    {
+      "path": "lmh/runs/test_runner_fail/temp_script.py",
+      "bytes": 57,
+      "sha256": "ac8c0eb5ab7d5b39b3c44705a59d634d43fa927ed96545843bdb2c28e862eec1"
+    },
+    {
+      "path": "lmh/runs/test_runner_fail/trajectory.json",
+      "bytes": 52,
+      "sha256": "2f33ef5588615457d114d6a8fd242c568a0dbefe10a0c8c92724fc76a2c83131"
+    },
+    {
+      "path": "lmh/runs/test_runner_ok/events.jsonl",
+      "bytes": 334,
+      "sha256": "3d2640b7b257e9f20bdfd00c69687567b8b06784697a9694f160b8877a31c358"
+    },
+    {
+      "path": "lmh/runs/test_runner_ok/temp_script.py",
+      "bytes": 75,
+      "sha256": "1ae4b358b0852116def4b665174ed9ddbb5934c15a5cf725d4289bd00c066246"
+    },
+    {
+      "path": "lmh/runs/test_runner_ok/trajectory.json",
+      "bytes": 50,
+      "sha256": "2cffe0f28ce43ae2f8b16be4477d00bfd168888698688e0d9951c16807af1a95"
+    },
+    {
+      "path": "lmh/scenes/complex/scene.json",
+      "bytes": 1398,
+      "sha256": "fa531d4468bf02dd6ed1b675e20f68bb1e785db70ec45b760f4abce4a9e0408d"
+    },
+    {
+      "path": "lmh/scenes/simple/scene.json",
+      "bytes": 1154,
+      "sha256": "f1fdeec288a1c19a2b4705b8cb8b4d9183b80e3cabac72d4a66df9e5ba4c57fb"
+    },
+    {
+      "path": "lmh/transport/blender_mcp_bridge.py",
+      "bytes": 3405,
+      "sha256": "10b822e099b7c3a63802bdecfb30edd2761ef2011afa1647ffda96c8d54da79d"
+    },
+    {
+      "path": "lmh/transport/blender_mcp_tcp_v2.py",
+      "bytes": 13522,
+      "sha256": "a7ee26f231355e63e757868f7dfcadaf97c54fcb8686939405dc7a21205b887f"
+    }
+  ],
+  "source_bytes_unchanged": true,
+  "removed_exact_or_superseded_files": 14,
+  "duplicates_remaining": [],
+  "local_tests": {
+    "run": 48,
+    "errors": 0,
+    "failures": 0,
+    "seconds": 2.792,
+    "network": "forbidden; photography uses in-memory transport"
+  },
+  "d4": {
+    "D4_normal_1126": {
+      "run_id": "D4_normal_1126",
+      "events": 7,
+      "candidates": 2,
+      "committed": 1,
+      "original_bytes_preserved": true
+    },
+    "D4_temp_1126": {
+      "run_id": "D4_temp_1126",
+      "events": 7,
+      "candidates": 1,
+      "committed": 1,
+      "original_bytes_preserved": true
+    }
+  },
+  "smoke": {
+    "mode": "mock",
+    "iterations": 1,
+    "stop_reason": "BASIC_COMPOSITION_SATISFIED",
+    "actual_loaded_sha256": "51186091db3375f7b6483f4e082963c769e78da4b700222c67a682ca10e8e895",
+    "images": "historical replay only"
+  },
+  "known_issues": [
+    "reset does not use new scene mapping; stop_001 has no prefix mapping",
+    "missing goal returns invalid, not documented unsupported",
+    "fixed output names and caller-local preview scoring unchanged",
+    "D4_temp uses run_id as base_id and has no matching scene",
+    "runner timeout is post-check; allowed_dir unused; HK scripted remains disabled",
+    "api_connect placeholder images absent; grayscale cube identity is ambiguous"
+  ]
+}

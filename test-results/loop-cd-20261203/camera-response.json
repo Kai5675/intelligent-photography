@@ -1,0 +1,1553 @@
+{
+  "schema": "HK_camera_response_v1",
+  "source": "test-results/loop-cd-20261203",
+  "axes": [
+    "cx",
+    "cy",
+    "ch"
+  ],
+  "error_definition": "target-current",
+  "coordinates": "top-left origin, x right, y down, normalized",
+  "pose_units": "location scene_unit, XYZ Euler rotation radian",
+  "analysis_only": true,
+  "new_renders": 0,
+  "api_requests": 0,
+  "quality_reference": {
+    "center_absolute": 0.02,
+    "height_relative": 0.1,
+    "changes_agent_stopping": false
+  },
+  "tasks": {
+    "C": {
+      "run_id": "hk-efadffa9f811",
+      "initial_signed_error": [
+        0.087890625,
+        -0.001953125,
+        0.0546875
+      ],
+      "final_signed_error": [
+        -0.01171875,
+        0.001953125,
+        0.046875
+      ],
+      "final_relative_size_error": 0.1791044776119403,
+      "engineering_convergence_iteration": 2,
+      "quality_convergence_iteration": null,
+      "quality_converged": false,
+      "observed_iterations": 2,
+      "stop_reason": "BASIC_COMPOSITION_SATISFIED",
+      "crossings_raw": [
+        1,
+        1,
+        0
+      ],
+      "crossings_landing_outside_engineering_tolerance": [
+        0,
+        0,
+        0
+      ],
+      "validate_rejected": 0,
+      "restoration": {
+        "ok": true,
+        "pose": {
+          "location": [
+            7.0,
+            -10.0,
+            7.0
+          ],
+          "rotation": [
+            1.125658631324768,
+            -2.329530346401043e-08,
+            0.5793262124061584
+          ]
+        },
+        "new_image": false
+      },
+      "replay": {
+        "initial_pose": {
+          "location": [
+            7.0,
+            -10.0,
+            7.0
+          ],
+          "rotation": [
+            1.125658631324768,
+            -2.329530346401043e-08,
+            0.5793262124061584
+          ]
+        },
+        "target_image": {
+          "path": "test-results/loop-20261203/target-C/hk-db7dfd001452-target-0001.png",
+          "sha256": "ae650562e2d82a33bd216c2e806d7aec4d5c93a377297f40f8d536f0d3ce7837"
+        },
+        "scene": {
+          "scene": "hk_color_geometry",
+          "version": "stage53-v3",
+          "start_pose": {
+            "location": [
+              7.0,
+              -10.0,
+              7.0
+            ],
+            "rotation": [
+              1.125658631324768,
+              -2.329530346401043e-08,
+              0.5793262124061584
+            ]
+          },
+          "activity_bounds": {
+            "x": [
+              -15,
+              15
+            ],
+            "y": [
+              -15,
+              15
+            ],
+            "z": [
+              0.1,
+              15
+            ]
+          },
+          "max_step": {
+            "degree": 15,
+            "scene_unit": 2
+          },
+          "collision_proxy": true,
+          "obstacles": [
+            {
+              "name": "Cube_conservative_proxy",
+              "center": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "half_size": [
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "name": "HK_Blue_Sphere_conservative_proxy",
+              "center": [
+                1.2,
+                -0.5,
+                0.85
+              ],
+              "half_size": [
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "name": "HK_Green_Cylinder_conservative_proxy",
+              "center": [
+                -1.0,
+                2.2,
+                0.75
+              ],
+              "half_size": [
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "name": "HK_Red_Cube_conservative_proxy",
+              "center": [
+                -1.5,
+                0.0,
+                0.8
+              ],
+              "half_size": [
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "name": "HK_Yellow_Cone_conservative_proxy",
+              "center": [
+                1.2,
+                1.8,
+                1.2
+              ],
+              "half_size": [
+                2,
+                2,
+                2
+              ]
+            }
+          ],
+          "constraint_scope": "HK test operating region; conservative 2-unit half-extents around observed primitive centers. Ground enforced by positive Z bound. Not measured mesh bounds or full collision acceptance.",
+          "source_scene": {
+            "ok": true,
+            "render_engine": "BLENDER_EEVEE",
+            "resolution": [
+              512,
+              512
+            ],
+            "active_camera": "HK_Stage3_Camera",
+            "active_camera_pose": {
+              "location": [
+                7.0,
+                -10.0,
+                7.0
+              ],
+              "rotation": [
+                1.126,
+                -0.0,
+                0.579
+              ]
+            },
+            "objects": [
+              {
+                "name": "Camera",
+                "type": "CAMERA",
+                "location": [
+                  7.359,
+                  -6.926,
+                  4.958
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              {
+                "name": "Cube",
+                "type": "MESH",
+                "location": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              {
+                "name": "HK_Blue_Sphere",
+                "type": "MESH",
+                "location": [
+                  1.2,
+                  -0.5,
+                  0.85
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              {
+                "name": "HK_Fill",
+                "type": "LIGHT",
+                "location": [
+                  -4.0,
+                  0.0,
+                  5.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "energy": 700.0
+              },
+              {
+                "name": "HK_Green_Cylinder",
+                "type": "MESH",
+                "location": [
+                  -1.0,
+                  2.2,
+                  0.75
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              {
+                "name": "HK_Ground",
+                "type": "MESH",
+                "location": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              {
+                "name": "HK_Key",
+                "type": "LIGHT",
+                "location": [
+                  1.0,
+                  -3.0,
+                  7.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "energy": 1400.0
+              },
+              {
+                "name": "HK_Red_Cube",
+                "type": "MESH",
+                "location": [
+                  -1.5,
+                  0.0,
+                  0.8
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              {
+                "name": "HK_Stage3_Camera",
+                "type": "CAMERA",
+                "location": [
+                  7.0,
+                  -10.0,
+                  7.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              {
+                "name": "HK_Yellow_Cone",
+                "type": "MESH",
+                "location": [
+                  1.2,
+                  1.8,
+                  1.2
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              {
+                "name": "Light",
+                "type": "LIGHT",
+                "location": [
+                  4.076,
+                  1.005,
+                  5.904
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "energy": 1000.0
+              }
+            ]
+          },
+          "baseline_source": "actual get_camera_pose from retained HK scene.blend"
+        },
+        "scene_config_path": "configs/hk-fixture/scenes/hk_color_geometry/scene.json",
+        "scene_config_sha256_at_export": "17dc4a7a5aab4872a5d74abd792f5fddffa4624ea023242d2ea45813995b0af5",
+        "remote_blend": "D:/Virtual_flat/hk/tests/photo-20261124-24063744f9/scene.blend",
+        "remote_blend_sha256": null,
+        "scene_identity_limit": "Remote blend byte hash not captured; use recorded runtime mesh/camera checks, not byte-identical claim",
+        "algorithm": {
+          "path": "D:\\video exp\\code\\lmh\\agent_tools.py",
+          "sha256": "6af1905ea82b92b7d662c4e4e8cc09a05b7aa50d622d8861fd3970a972f34c83"
+        },
+        "config": {
+          "case_id": "hk_color_geometry",
+          "case_scenes": {
+            "hk_color_geometry": "configs/hk-fixture/scenes/hk_color_geometry/scene.json"
+          },
+          "manifest": "configs/hk-fixture/data/manifest.csv",
+          "context": "configs/hk-fixture",
+          "subject": "red_cube",
+          "requirements": [
+            "center",
+            "height_ratio"
+          ],
+          "target_image": "D:\\video exp\\code\\test-results\\loop-20261203\\target-C\\hk-db7dfd001452-target-0001.png",
+          "limits": {
+            "max_iterations": 3,
+            "patience": 3,
+            "composition_tolerance": 0.05,
+            "improvement_epsilon": 0.0001
+          },
+          "live": {
+            "expected_camera": "HK_Stage3_Camera",
+            "expected_meshes": {
+              "Cube": {
+                "location": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "HK_Blue_Sphere": {
+                "location": [
+                  1.2,
+                  -0.5,
+                  0.85
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "HK_Green_Cylinder": {
+                "location": [
+                  -1.0,
+                  2.2,
+                  0.75
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "HK_Ground": {
+                "location": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "HK_Red_Cube": {
+                "location": [
+                  -1.5,
+                  0.0,
+                  0.8
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "HK_Yellow_Cone": {
+                "location": [
+                  1.2,
+                  1.8,
+                  1.2
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              }
+            },
+            "ssh_alias": "workstation",
+            "remote_root": "D:/Virtual_flat/hk/tests"
+          },
+          "scope": "HK colored primitives and conservative proxies from accepted phase5.3, not full mesh collision calibration."
+        },
+        "agent_limits": {
+          "max_iterations": 3,
+          "patience": 3,
+          "composition_tolerance": 0.05,
+          "improvement_epsilon": 0.0001,
+          "route": "basic",
+          "requirements": [
+            "center",
+            "height_ratio"
+          ]
+        },
+        "boundary_epsilon": 1e-09,
+        "max_actions_per_call": 1,
+        "step_policy": {
+          "mode": "fixed",
+          "pan_degree": 5,
+          "tilt_degree": 5,
+          "dolly_scene_unit": 0.5
+        },
+        "target_pose_is_not_agent_input": true
+      },
+      "evaluation_only_target_pose": {
+        "location": [
+          5.325826168060303,
+          -7.871965408325195,
+          5.708253860473633
+        ],
+        "rotation": [
+          1.125658631324768,
+          -2.329530346401043e-08,
+          0.6665926575660706
+        ]
+      }
+    },
+    "D": {
+      "run_id": "hk-4fc0abbc866e",
+      "initial_signed_error": [
+        0.3037109375,
+        0.0009765625,
+        0.001953125
+      ],
+      "final_signed_error": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_relative_size_error": 0.0,
+      "engineering_convergence_iteration": 3,
+      "quality_convergence_iteration": 3,
+      "quality_converged": true,
+      "observed_iterations": 3,
+      "stop_reason": "BASIC_COMPOSITION_SATISFIED",
+      "crossings_raw": [
+        0,
+        0,
+        0
+      ],
+      "crossings_landing_outside_engineering_tolerance": [
+        0,
+        0,
+        0
+      ],
+      "validate_rejected": 0,
+      "restoration": {
+        "ok": true,
+        "pose": {
+          "location": [
+            7.0,
+            -10.0,
+            7.0
+          ],
+          "rotation": [
+            1.125658631324768,
+            -2.329530346401043e-08,
+            0.5793262124061584
+          ]
+        },
+        "new_image": false
+      },
+      "replay": {
+        "initial_pose": {
+          "location": [
+            7.0,
+            -10.0,
+            7.0
+          ],
+          "rotation": [
+            1.125658631324768,
+            -2.329530346401043e-08,
+            0.5793262124061584
+          ]
+        },
+        "target_image": {
+          "path": "test-results/loop-cd-20261203/D-target/hk-32ff728a0b93-target-0001.png",
+          "sha256": "c540b6847ef4aa2c409b45e1ccde31751e8c928d4e5d1bc30ed7e41997206a0b"
+        },
+        "scene": {
+          "scene": "hk_color_geometry",
+          "version": "stage53-v3",
+          "start_pose": {
+            "location": [
+              7.0,
+              -10.0,
+              7.0
+            ],
+            "rotation": [
+              1.125658631324768,
+              -2.329530346401043e-08,
+              0.5793262124061584
+            ]
+          },
+          "activity_bounds": {
+            "x": [
+              -15,
+              15
+            ],
+            "y": [
+              -15,
+              15
+            ],
+            "z": [
+              0.1,
+              15
+            ]
+          },
+          "max_step": {
+            "degree": 15,
+            "scene_unit": 2
+          },
+          "collision_proxy": true,
+          "obstacles": [
+            {
+              "name": "Cube_conservative_proxy",
+              "center": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "half_size": [
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "name": "HK_Blue_Sphere_conservative_proxy",
+              "center": [
+                1.2,
+                -0.5,
+                0.85
+              ],
+              "half_size": [
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "name": "HK_Green_Cylinder_conservative_proxy",
+              "center": [
+                -1.0,
+                2.2,
+                0.75
+              ],
+              "half_size": [
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "name": "HK_Red_Cube_conservative_proxy",
+              "center": [
+                -1.5,
+                0.0,
+                0.8
+              ],
+              "half_size": [
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "name": "HK_Yellow_Cone_conservative_proxy",
+              "center": [
+                1.2,
+                1.8,
+                1.2
+              ],
+              "half_size": [
+                2,
+                2,
+                2
+              ]
+            }
+          ],
+          "constraint_scope": "HK test operating region; conservative 2-unit half-extents around observed primitive centers. Ground enforced by positive Z bound. Not measured mesh bounds or full collision acceptance.",
+          "source_scene": {
+            "ok": true,
+            "render_engine": "BLENDER_EEVEE",
+            "resolution": [
+              512,
+              512
+            ],
+            "active_camera": "HK_Stage3_Camera",
+            "active_camera_pose": {
+              "location": [
+                7.0,
+                -10.0,
+                7.0
+              ],
+              "rotation": [
+                1.126,
+                -0.0,
+                0.579
+              ]
+            },
+            "objects": [
+              {
+                "name": "Camera",
+                "type": "CAMERA",
+                "location": [
+                  7.359,
+                  -6.926,
+                  4.958
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              {
+                "name": "Cube",
+                "type": "MESH",
+                "location": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              {
+                "name": "HK_Blue_Sphere",
+                "type": "MESH",
+                "location": [
+                  1.2,
+                  -0.5,
+                  0.85
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              {
+                "name": "HK_Fill",
+                "type": "LIGHT",
+                "location": [
+                  -4.0,
+                  0.0,
+                  5.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "energy": 700.0
+              },
+              {
+                "name": "HK_Green_Cylinder",
+                "type": "MESH",
+                "location": [
+                  -1.0,
+                  2.2,
+                  0.75
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              {
+                "name": "HK_Ground",
+                "type": "MESH",
+                "location": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              {
+                "name": "HK_Key",
+                "type": "LIGHT",
+                "location": [
+                  1.0,
+                  -3.0,
+                  7.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "energy": 1400.0
+              },
+              {
+                "name": "HK_Red_Cube",
+                "type": "MESH",
+                "location": [
+                  -1.5,
+                  0.0,
+                  0.8
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              {
+                "name": "HK_Stage3_Camera",
+                "type": "CAMERA",
+                "location": [
+                  7.0,
+                  -10.0,
+                  7.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              {
+                "name": "HK_Yellow_Cone",
+                "type": "MESH",
+                "location": [
+                  1.2,
+                  1.8,
+                  1.2
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              {
+                "name": "Light",
+                "type": "LIGHT",
+                "location": [
+                  4.076,
+                  1.005,
+                  5.904
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "energy": 1000.0
+              }
+            ]
+          },
+          "baseline_source": "actual get_camera_pose from retained HK scene.blend"
+        },
+        "scene_config_path": "configs/hk-fixture/scenes/hk_color_geometry/scene.json",
+        "scene_config_sha256_at_export": "17dc4a7a5aab4872a5d74abd792f5fddffa4624ea023242d2ea45813995b0af5",
+        "remote_blend": "D:/Virtual_flat/hk/tests/photo-20261124-24063744f9/scene.blend",
+        "remote_blend_sha256": null,
+        "scene_identity_limit": "Remote blend byte hash not captured; use recorded runtime mesh/camera checks, not byte-identical claim",
+        "algorithm": {
+          "path": "D:\\video exp\\code\\lmh\\agent_tools.py",
+          "sha256": "6af1905ea82b92b7d662c4e4e8cc09a05b7aa50d622d8861fd3970a972f34c83"
+        },
+        "config": {
+          "case_id": "hk_color_geometry",
+          "case_scenes": {
+            "hk_color_geometry": "configs/hk-fixture/scenes/hk_color_geometry/scene.json"
+          },
+          "manifest": "configs/hk-fixture/data/manifest.csv",
+          "context": "configs/hk-fixture",
+          "subject": "red_cube",
+          "requirements": [
+            "center",
+            "height_ratio"
+          ],
+          "target_image": "D:\\video exp\\code\\test-results\\loop-cd-20261203\\D-target\\hk-32ff728a0b93-target-0001.png",
+          "limits": {
+            "max_iterations": 6,
+            "patience": 3,
+            "composition_tolerance": 0.05,
+            "improvement_epsilon": 0.0001
+          },
+          "live": {
+            "expected_camera": "HK_Stage3_Camera",
+            "expected_meshes": {
+              "Cube": {
+                "location": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "HK_Blue_Sphere": {
+                "location": [
+                  1.2,
+                  -0.5,
+                  0.85
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "HK_Green_Cylinder": {
+                "location": [
+                  -1.0,
+                  2.2,
+                  0.75
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "HK_Ground": {
+                "location": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "HK_Red_Cube": {
+                "location": [
+                  -1.5,
+                  0.0,
+                  0.8
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "HK_Yellow_Cone": {
+                "location": [
+                  1.2,
+                  1.8,
+                  1.2
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              }
+            },
+            "ssh_alias": "workstation",
+            "remote_root": "D:/Virtual_flat/hk/tests"
+          },
+          "scope": "HK colored primitives and conservative proxies from accepted phase5.3, not full mesh collision calibration."
+        },
+        "agent_limits": {
+          "max_iterations": 6,
+          "patience": 3,
+          "composition_tolerance": 0.05,
+          "improvement_epsilon": 0.0001,
+          "route": "basic",
+          "requirements": [
+            "center",
+            "height_ratio"
+          ]
+        },
+        "boundary_epsilon": 1e-09,
+        "max_actions_per_call": 1,
+        "step_policy": {
+          "mode": "fixed",
+          "pan_degree": 5,
+          "tilt_degree": 5,
+          "dolly_scene_unit": 0.5
+        },
+        "target_pose_is_not_agent_input": true
+      },
+      "evaluation_only_target_pose": {
+        "location": [
+          7.0,
+          -10.0,
+          7.0
+        ],
+        "rotation": [
+          1.125658631324768,
+          -2.329530346401043e-08,
+          0.8411256074905396
+        ]
+      }
+    }
+  },
+  "actions": [
+    {
+      "task": "C",
+      "run_id": "hk-efadffa9f811",
+      "iteration": 1,
+      "action": {
+        "name": "pan",
+        "value": 5.0,
+        "unit": "degree",
+        "why": "主体水平偏差 0.09，pan 让画面内容移向目标"
+      },
+      "requested_amount": 5.0,
+      "executed_amount": 4.999999000772818,
+      "unit": "degree",
+      "execution_residual": {
+        "translation_norm": 0.0,
+        "rotation_matrix_max_residual": 1.1102230246251565e-16
+      },
+      "before": [
+        0.353515625,
+        0.5029296875,
+        0.20703125
+      ],
+      "after": [
+        0.4541015625,
+        0.4990234375,
+        0.20703125
+      ],
+      "target": [
+        0.44140625,
+        0.5009765625,
+        0.26171875
+      ],
+      "error_before": [
+        0.087890625,
+        -0.001953125,
+        0.0546875
+      ],
+      "error_after": [
+        -0.0126953125,
+        0.001953125,
+        0.0546875
+      ],
+      "delta": [
+        0.1005859375,
+        -0.00390625,
+        0.0
+      ],
+      "pose_before": {
+        "location": [
+          7.0,
+          -10.0,
+          7.0
+        ],
+        "rotation": [
+          1.125658631324768,
+          -2.329530346401043e-08,
+          0.5793262124061584
+        ]
+      },
+      "pose_after": {
+        "location": [
+          7.0,
+          -10.0,
+          7.0
+        ],
+        "rotation": [
+          1.125658631324768,
+          -2.329530346401043e-08,
+          0.6665926575660706
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "reason": ""
+      },
+      "score_before": 0.9311,
+      "score_after": 0.9421,
+      "images": {
+        "before": {
+          "path": "test-results/loop-cd-20261203/C/downloads/hk-efadffa9f811-reset-0001.png",
+          "sha256": "f08038b4811ba9afb11558020a7189972326ced815a3a7be9abb1b79d7d8e714",
+          "capture_id": "hk-efadffa9f811-reset-0001"
+        },
+        "after": {
+          "path": "test-results/loop-cd-20261203/C/downloads/hk-efadffa9f811-step-0002.png",
+          "sha256": "7149d468a03b02ce191ea613effdf7fd4875cf36cd55d03407e0a33a39b890bc",
+          "capture_id": "hk-efadffa9f811-step-0002"
+        }
+      },
+      "response": {
+        "gain": [
+          0.02011719152032892,
+          -0.0007812501561292784,
+          0.0
+        ],
+        "inverse_gain": 49.70872793001326,
+        "reliable": true,
+        "near_zero": false,
+        "strong_coupling": false,
+        "low_pixel_support": false,
+        "use_as_default_gain": false,
+        "scope": "single finite-difference sample, not a globally calibrated controller"
+      },
+      "render_call_seconds": 1.2829,
+      "transfer_seconds_including_manual_auth": 5.7677,
+      "analysis_seconds": 0.018288400024175644
+    },
+    {
+      "task": "C",
+      "run_id": "hk-efadffa9f811",
+      "iteration": 2,
+      "action": {
+        "name": "dolly",
+        "value": 0.5,
+        "unit": "scene_unit",
+        "why": "主体高度占比偏差 0.05，dolly 调整远近"
+      },
+      "requested_amount": 0.5,
+      "executed_amount": 0.49999988153556807,
+      "unit": "scene_unit",
+      "execution_residual": {
+        "orthogonal_translation_norm": 6.675828009516833e-08,
+        "rotation_matrix_max_residual": 0.0
+      },
+      "before": [
+        0.4541015625,
+        0.4990234375,
+        0.20703125
+      ],
+      "after": [
+        0.453125,
+        0.4990234375,
+        0.21484375
+      ],
+      "target": [
+        0.44140625,
+        0.5009765625,
+        0.26171875
+      ],
+      "error_before": [
+        -0.0126953125,
+        0.001953125,
+        0.0546875
+      ],
+      "error_after": [
+        -0.01171875,
+        0.001953125,
+        0.046875
+      ],
+      "delta": [
+        -0.0009765625,
+        0.0,
+        0.0078125
+      ],
+      "pose_before": {
+        "location": [
+          7.0,
+          -10.0,
+          7.0
+        ],
+        "rotation": [
+          1.125658631324768,
+          -2.329530346401043e-08,
+          0.6665926575660706
+        ]
+      },
+      "pose_after": {
+        "location": [
+          6.72097110748291,
+          -9.6453275680542,
+          6.7847089767456055
+        ],
+        "rotation": [
+          1.125658631324768,
+          -2.329530346401043e-08,
+          0.6665926575660706
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "reason": ""
+      },
+      "score_before": 0.9421,
+      "score_after": 0.9491,
+      "images": {
+        "before": {
+          "path": "test-results/loop-cd-20261203/C/downloads/hk-efadffa9f811-step-0002.png",
+          "sha256": "7149d468a03b02ce191ea613effdf7fd4875cf36cd55d03407e0a33a39b890bc",
+          "capture_id": "hk-efadffa9f811-step-0002"
+        },
+        "after": {
+          "path": "test-results/loop-cd-20261203/C/downloads/hk-efadffa9f811-step-0003.png",
+          "sha256": "355e3a6ea073e42d597c1d5fff71a52aa8474e3348734da3292f3572aef8a2e3",
+          "capture_id": "hk-efadffa9f811-step-0003"
+        }
+      },
+      "response": {
+        "gain": [
+          -0.001953125462751797,
+          0.0,
+          0.015625003702014376
+        ],
+        "inverse_gain": 63.99998483655271,
+        "reliable": true,
+        "near_zero": false,
+        "strong_coupling": false,
+        "low_pixel_support": true,
+        "use_as_default_gain": false,
+        "scope": "single finite-difference sample, not a globally calibrated controller"
+      },
+      "render_call_seconds": 1.2174,
+      "transfer_seconds_including_manual_auth": 5.8051,
+      "analysis_seconds": 0.025006100069731474
+    },
+    {
+      "task": "D",
+      "run_id": "hk-4fc0abbc866e",
+      "iteration": 1,
+      "action": {
+        "name": "pan",
+        "value": 5.0,
+        "unit": "degree",
+        "why": "主体水平偏差 0.30，pan 让画面内容移向目标"
+      },
+      "requested_amount": 5.0,
+      "executed_amount": 4.999999000772818,
+      "unit": "degree",
+      "execution_residual": {
+        "translation_norm": 0.0,
+        "rotation_matrix_max_residual": 1.1102230246251565e-16
+      },
+      "before": [
+        0.353515625,
+        0.5029296875,
+        0.20703125
+      ],
+      "after": [
+        0.4541015625,
+        0.4990234375,
+        0.20703125
+      ],
+      "target": [
+        0.6572265625,
+        0.50390625,
+        0.208984375
+      ],
+      "error_before": [
+        0.3037109375,
+        0.0009765625,
+        0.001953125
+      ],
+      "error_after": [
+        0.203125,
+        0.0048828125,
+        0.001953125
+      ],
+      "delta": [
+        0.1005859375,
+        -0.00390625,
+        0.0
+      ],
+      "pose_before": {
+        "location": [
+          7.0,
+          -10.0,
+          7.0
+        ],
+        "rotation": [
+          1.125658631324768,
+          -2.329530346401043e-08,
+          0.5793262124061584
+        ]
+      },
+      "pose_after": {
+        "location": [
+          7.0,
+          -10.0,
+          7.0
+        ],
+        "rotation": [
+          1.125658631324768,
+          -2.329530346401043e-08,
+          0.6665926575660706
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "reason": ""
+      },
+      "score_before": 0.9091,
+      "score_after": 0.9206,
+      "images": {
+        "before": {
+          "path": "test-results/loop-cd-20261203/D/downloads/hk-4fc0abbc866e-reset-0001.png",
+          "sha256": "c99e59a8b0fbeb32ca3f69e7445f8c05da0322ed6419247d255947794c2533db",
+          "capture_id": "hk-4fc0abbc866e-reset-0001"
+        },
+        "after": {
+          "path": "test-results/loop-cd-20261203/D/downloads/hk-4fc0abbc866e-step-0002.png",
+          "sha256": "e59655a6934d5f82ea337f3797e151c945402cdf6f098ffb92881dc79566c4e3",
+          "capture_id": "hk-4fc0abbc866e-step-0002"
+        }
+      },
+      "response": {
+        "gain": [
+          0.02011719152032892,
+          -0.0007812501561292784,
+          0.0
+        ],
+        "inverse_gain": 49.70872793001326,
+        "reliable": true,
+        "near_zero": false,
+        "strong_coupling": false,
+        "low_pixel_support": false,
+        "use_as_default_gain": false,
+        "scope": "single finite-difference sample, not a globally calibrated controller"
+      },
+      "render_call_seconds": 1.2413,
+      "transfer_seconds_including_manual_auth": 5.4621,
+      "analysis_seconds": 0.01856180001050234
+    },
+    {
+      "task": "D",
+      "run_id": "hk-4fc0abbc866e",
+      "iteration": 2,
+      "action": {
+        "name": "pan",
+        "value": 5.0,
+        "unit": "degree",
+        "why": "主体水平偏差 0.20，pan 让画面内容移向目标"
+      },
+      "requested_amount": 5.0,
+      "executed_amount": 4.999999000772818,
+      "unit": "degree",
+      "execution_residual": {
+        "translation_norm": 0.0,
+        "rotation_matrix_max_residual": 2.636779683484747e-16
+      },
+      "before": [
+        0.4541015625,
+        0.4990234375,
+        0.20703125
+      ],
+      "after": [
+        0.5556640625,
+        0.4990234375,
+        0.20703125
+      ],
+      "target": [
+        0.6572265625,
+        0.50390625,
+        0.208984375
+      ],
+      "error_before": [
+        0.203125,
+        0.0048828125,
+        0.001953125
+      ],
+      "error_after": [
+        0.1015625,
+        0.0048828125,
+        0.001953125
+      ],
+      "delta": [
+        0.1015625,
+        0.0,
+        0.0
+      ],
+      "pose_before": {
+        "location": [
+          7.0,
+          -10.0,
+          7.0
+        ],
+        "rotation": [
+          1.125658631324768,
+          -2.329530346401043e-08,
+          0.6665926575660706
+        ]
+      },
+      "pose_after": {
+        "location": [
+          7.0,
+          -10.0,
+          7.0
+        ],
+        "rotation": [
+          1.125658631324768,
+          -2.329530346401043e-08,
+          0.7538591027259827
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "reason": ""
+      },
+      "score_before": 0.9206,
+      "score_after": 0.9473,
+      "images": {
+        "before": {
+          "path": "test-results/loop-cd-20261203/D/downloads/hk-4fc0abbc866e-step-0002.png",
+          "sha256": "e59655a6934d5f82ea337f3797e151c945402cdf6f098ffb92881dc79566c4e3",
+          "capture_id": "hk-4fc0abbc866e-step-0002"
+        },
+        "after": {
+          "path": "test-results/loop-cd-20261203/D/downloads/hk-4fc0abbc866e-step-0003.png",
+          "sha256": "20ed41d947fb9ad2871c28587dea37cf3f7d39a1be32cdc972d8f16e4263e0f5",
+          "capture_id": "hk-4fc0abbc866e-step-0003"
+        }
+      },
+      "response": {
+        "gain": [
+          0.020312504059361237,
+          0.0,
+          0.0
+        ],
+        "inverse_gain": 49.23075939222467,
+        "reliable": true,
+        "near_zero": false,
+        "strong_coupling": false,
+        "low_pixel_support": false,
+        "use_as_default_gain": false,
+        "scope": "single finite-difference sample, not a globally calibrated controller"
+      },
+      "render_call_seconds": 1.1935,
+      "transfer_seconds_including_manual_auth": 5.213,
+      "analysis_seconds": 0.018879299983382225
+    },
+    {
+      "task": "D",
+      "run_id": "hk-4fc0abbc866e",
+      "iteration": 3,
+      "action": {
+        "name": "pan",
+        "value": 5.0,
+        "unit": "degree",
+        "why": "主体水平偏差 0.10，pan 让画面内容移向目标"
+      },
+      "requested_amount": 5.0,
+      "executed_amount": 4.999999000772832,
+      "unit": "degree",
+      "execution_residual": {
+        "translation_norm": 0.0,
+        "rotation_matrix_max_residual": 2.636779683484747e-16
+      },
+      "before": [
+        0.5556640625,
+        0.4990234375,
+        0.20703125
+      ],
+      "after": [
+        0.6572265625,
+        0.50390625,
+        0.208984375
+      ],
+      "target": [
+        0.6572265625,
+        0.50390625,
+        0.208984375
+      ],
+      "error_before": [
+        0.1015625,
+        0.0048828125,
+        0.001953125
+      ],
+      "error_after": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "delta": [
+        0.1015625,
+        0.0048828125,
+        0.001953125
+      ],
+      "pose_before": {
+        "location": [
+          7.0,
+          -10.0,
+          7.0
+        ],
+        "rotation": [
+          1.125658631324768,
+          -2.329530346401043e-08,
+          0.7538591027259827
+        ]
+      },
+      "pose_after": {
+        "location": [
+          7.0,
+          -10.0,
+          7.0
+        ],
+        "rotation": [
+          1.125658631324768,
+          -2.329530346401043e-08,
+          0.8411255478858948
+        ]
+      },
+      "validation": {
+        "ok": true,
+        "reason": ""
+      },
+      "score_before": 0.9473,
+      "score_after": 1.0,
+      "images": {
+        "before": {
+          "path": "test-results/loop-cd-20261203/D/downloads/hk-4fc0abbc866e-step-0003.png",
+          "sha256": "20ed41d947fb9ad2871c28587dea37cf3f7d39a1be32cdc972d8f16e4263e0f5",
+          "capture_id": "hk-4fc0abbc866e-step-0003"
+        },
+        "after": {
+          "path": "test-results/loop-cd-20261203/D/downloads/hk-4fc0abbc866e-step-0004.png",
+          "sha256": "f5647d76c31f3318ebc888d93ca286d2bde13831eeede14e136f2834c68dc83e",
+          "capture_id": "hk-4fc0abbc866e-step-0004"
+        }
+      },
+      "response": {
+        "gain": [
+          0.02031250405936118,
+          0.0009765626951615952,
+          0.00039062507806463805
+        ],
+        "inverse_gain": 49.23075939222481,
+        "reliable": true,
+        "near_zero": false,
+        "strong_coupling": false,
+        "low_pixel_support": false,
+        "use_as_default_gain": false,
+        "scope": "single finite-difference sample, not a globally calibrated controller"
+      },
+      "render_call_seconds": 1.2545,
+      "transfer_seconds_including_manual_auth": 5.1631,
+      "analysis_seconds": 0.019457400077953935
+    }
+  ],
+  "source_sha256": {
+    "test-results/loop-cd-20261203/experiment.json": "1c25e28c82396f0a0be6455be5eb778c788d6c75382b9bb5ba0d7ad674ef408e",
+    "test-results/loop-cd-20261203/C/result.json": "0c76597bd00a3f636f0016695b54678a678c63078cbe659b6a2128eb8cde56b7",
+    "test-results/loop-cd-20261203/C/events.jsonl": "c52692ce2c36b65385d50342fea6b49bd782706a4dd72682b3cbde4483679b61",
+    "test-results/loop-cd-20261203/C-config.json": "b5c169d72f1d71f548732d10cea66b698127e362f5656369b08d666a2e7353df",
+    "test-results/loop-20261203/experiment.json": "ddcdaa84be214ff4dca3671c74336b8662ca9f5db873e171ecf49f225dabf1f3",
+    "test-results/loop-cd-20261203/D/result.json": "fb9b4977b5d3e888799b4458afd8b2d386409cbda92c34051b45569dc005270c",
+    "test-results/loop-cd-20261203/D/events.jsonl": "de53423dddc57bd6728eb2712841d12e5fb4fde03623052ffa789f49c5bc9370",
+    "test-results/loop-cd-20261203/D-config.json": "96f8b972ea9c76359db2560ab9f9639525071be7b2f0038e3c2410d9f2a942e1"
+  },
+  "original_code_sha256": {
+    "hk_agent/__main__.py": "062715120e00eb20be8addd65d47efad00020ef22a6e7132c3aaf455cabd31e4",
+    "hk_agent/live.py": "122e6103b6b3af29a2f9ed523a976df88d2c4360c0a6cdcb8481cd11306cebd9",
+    "scripts/verify-live-loop.py": "98d64deaeb1b8dcb67528319b44121136331373926a6e5ce5f20d6f8a43a75cd",
+    "tests/test_live.py": "8980ccefad8caa230d633155266a8161cb81ab1f42231d1848e2ebfc7073ae50"
+  }
+}

@@ -1,0 +1,7 @@
+{"ts": 1795655643.903, "event": "reset_baseline", "pose": {"location": [7.3589, -6.9258, 4.9583], "rotation": [1.1093, 0.0, 0.8149]}}
+{"ts": 1795655645.858, "event": "preview_candidate", "location": [7.35890007019043, -6.92579984664917, 4.9583001136779785], "rotation": [1.1093000173568726, -0.0, 0.9021664436215975], "note": "试拍1 pan"}
+{"ts": 1795655646.018, "event": "preview_baseline_check", "n": 1, "still_baseline": true}
+{"ts": 1795655646.933, "event": "preview_candidate", "location": [7.033132686511886, -6.618708368252467, 4.735655923034334], "rotation": [1.1093000173568726, 0.0, 0.8148999810218811], "note": "试拍2 dolly"}
+{"ts": 1795655647.092, "event": "preview_baseline_check", "n": 2, "still_baseline": true}
+{"ts": 1795655647.948, "event": "step_committed", "location": [7.35890007019043, -6.92579984664917, 4.9583001136779785], "rotation": [1.1093000173568726, -0.0, 0.9021664261817932], "note": "正式提交 pan 5°"}
+{"ts": 1795655648.095, "event": "finish", "steps": 1}

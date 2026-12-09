@@ -1,0 +1,159 @@
+{
+  "_说明": "LMH 提供给 A 的工具签名（中文键版，方便人读）。A 的 Agent 读取本文件发现并调用工具。第一周先定格式，D2 再接真实实现。",
+  "_数据流": "模型输出构图目标(见 predict.返回) -> goal_to_actions 翻译成摄影动作(见 _动作格式) -> validate 校验 -> preview/step 执行 -> score 算分",
+  "_坐标约定": "与 A 于 2026-11-25 确认。truck = 相机局部 +X（画面右，跟随相机朝向）；dolly = 相机局部 -Z（视线方向，正值推近，跟随相机朝向）；tilt = 相机局部 +X（俯仰，跟随相机朝向）；pan = 世界 +Z（水平摇，正值相机左转/画面内容右移）；pedestal = 世界 +Z（升降）。角度用度传入传出、内部转弧度；位移用 scene_unit。完整约定见 scenes/simple/scene.json。",
+  "_渲染输出": "与 A 于 2026-12-02 确认（第 4 条）。reset/step/preview 都支持可选的 filename 与 output_dir，并且都返回 render_image 报告的**实际路径**。自动命名：<run_id>_<kind>[_<case_id>]_NNNN.png，序号从 1 开始，reset 也计数。HK 必须用返回的实际路径下载，禁止自己拼文件名。",
+  "_场景映射": "与 A 于 2026-12-02 确认（第 5 条，经 HK 复核后收紧）。正式用例以 manifest.csv 的 scene_config 为唯一权威映射；表头必须含 case_id / scene / scene_config / availability，缺列直接报错（否则 DictReader 会读成空值把用例放过去）。availability 必须严格等于 available，空值和其他取值一律拒绝，绝不当成可执行。重复 case_id 同样直接报错：后一行会覆盖前一行、加载错的场景配置。配置缺失/不可读/文件不存在同样一律明确报错——不静默退回其他场景，也不跳过边界/碰撞校验。只有 manifest 未登记的临时场景名（如 simple）才按 scenes/<id>/scene.json 精确命中。",
+  "RunLogger": {
+    "用途": "逐步日志 + 轨迹导出。events.jsonl 记每个事件；trajectory.json 只记真实提交(step)后的相机状态；候选试拍(preview)单列到 candidates.jsonl。每条记录都带 run_id，传入时再带 case_id 与 scene；case_id 与 run_id 是两个严格独立的标识。",
+    "用法": "from agent_tools import RunLogger; lg=RunLogger(run_id, base_dir=None, case_id=None, scene=None); lg.set_case(case_id, scene); lg.log(事件); lg.record_committed(位姿); lg.record_candidate(位姿, score); lg.finish()",
+    "输出目录": "runs/<run_id>/"
+  },
+  "run_temp_script": {
+    "启用": false,
+    "用途": "**默认关闭**（A 2026-12-02 第 6 条：scripted 路径本轮暂不启用，basic 闭环不依赖它）；需要调试时设 LMH_ENABLE_SCRIPTED=1 显式打开。启用后是给 Agent 临时脚本的受信任运行器（非安全沙箱）：只暴露 predict/validate/goal_to_actions/preview/step/score/get_camera_pose 和本次材料；试拍次数硬性拦截，timeout_sec 为事后判定、无法中断运行中的循环（按约定不做硬超时）；allowed_dir 已落实为写入目录约束（run 目录必须落在它下面），但脚本仍可读任意文件、调 MCP，所以不是安全沙箱；失败保留源码。",
+    "参数": {
+      "code": {"类型": "string", "说明": "要执行的 python 源码"},
+      "run_id": {"类型": "string", "说明": "运行目录名，默认时间戳"},
+      "case_id": {"类型": "string", "说明": "可选，写进日志的用例编号；与 run_id 严格分开"},
+      "scene": {"类型": "string", "说明": "可选，写进日志的场景名"},
+      "materials": {"类型": "object", "说明": "本轮材料，传给脚本"},
+      "max_previews": {"类型": "int", "说明": "最多试拍次数，默认 3"},
+      "timeout_sec": {"类型": "number", "说明": "运行时间预算（事后检查），默认 30"},
+      "allowed_dir": {"类型": "string", "说明": "可选写入根目录；run 目录必须落在其中"}
+    },
+    "返回": {"ok": "bool", "error": "可读原因或null", "stdout": "捕获的print", "source": "保留的脚本路径", "trajectory": "轨迹文件", "steps": "提交步数"},
+    "是否改变相机": true,
+    "命令行": "python agent_tools.py run_script <脚本文件> [run_id]"
+  },
+  "_图像坐标约定": "与 A/HK 确认：归一化图像坐标，左上原点、X向右、Y向下，范围0~1；target_height_ratio = 主体包围盒高度/图像高度。",
+  "goal_to_actions": {
+    "用途": "翻译层：构图目标翻成摄影动作。比较目标与当前构图的差。当前构图可来自显式参数或 goal 内字段（HK 的 VLM 适配层一次调用同时输出当前+目标，省一次 API）。",
+    "参数": {
+      "goal": {"类型": "对象", "说明": "构图目标；支持 current_center/current_height_ratio/target_center/target_height_ratio。target_* 必须是 0~1 内的有限数值，target_center 必须恰好 [x,y]；布尔、字符串、NaN、inf、多元素一律拒绝"},
+      "current_center": {"类型": "[x,y]", "说明": "当前主体位置；优先级高于goal内字段；默认[0.5,0.5]仅为兼容旧调用，闭环必须传真实值。校验同 target：有限、恰好 2 个、0~1"},
+      "current_height_ratio": {"类型": "float", "说明": "当前主体高度占比；同上优先级；默认0.5"},
+      "max_actions": {"类型": "int", "说明": "最多几个动作，默认3。必须是 Python int 且 >=1：0 / -1 / 1.5 / 2.0 / true / '2' / inf / nan 一律判 invalid。整数值的 float（2.0）也拒绝，与 HK 的 int-only 口径一致，不做截断"},
+      "explain": {"类型": "bool", "说明": "True时返回{status,actions,reason}；status为ok/satisfied/invalid/unsupported之一。ok=有动作；satisfied=已在分项容差内（见_分项容差）；invalid=形状/类型/数值错误；unsupported=goal缺target_center与target_height_ratio，本工具无法表达该任务"},
+      "center_tol": {"类型": "float", "说明": "位置容差（绝对，归一化图像坐标），默认0.02。位置 satisfied 当且仅当 |dx|、|dy| <= center_tol。传 0.05 可复现 v3.2"},
+      "size_tol_rel": {"类型": "float", "说明": "大小容差（相对目标占比），默认0.08。大小 satisfied 当且仅当 |dh| <= max(size_tol_abs, size_tol_rel*目标占比)——小主体自动收紧。传 0 可复现 v3.2 纯绝对口径"},
+      "size_tol_abs": {"类型": "float", "说明": "大小容差绝对下限，默认0.01。与 size_tol_rel=0、本值 0.05 组合可复现 v3.2"},
+      "step_policy": {"类型": "对象", "说明": "可选步长策略，见_步长策略。键：mode/k_pan/k_tilt/dolly_c/dolly_s/pan_min/pan_max/tilt_min/tilt_max/dolly_min/dolly_max/ch_min。未知键或非法值（布尔/字符串/NaN/inf/非正数、dolly_s>1、min>max）一律判 invalid"}
+    },
+    "返回": "默认：{name,value,unit,why}列表；satisfied或unsupported返回空列表；invalid抛ToolError。explain=True：返回{status,actions,reason}，不抛异常",
+    "是否改变相机": false,
+    "样例": {"调用": "goal_to_actions({current_center:[0.36,0.49],current_height_ratio:0.2,target_center:[0.44,0.58],target_height_ratio:0.3}, explain=True)", "返回": {"status":"ok","actions":[{"name":"pan","value":3.6,"unit":"degree"}],"reason":""}}
+  },
+  "_分项容差": "与 HK 于 2026-12-03 定稿。分项容差：位置 satisfied 当且仅当 |dx|、|dy| <= center_tol（绝对，默认 0.02——归一化图像坐标天然有绝对尺度）；大小 satisfied 当且仅当 |dh| <= max(size_tol_abs, size_tol_rel * 目标占比)（默认 0.01 / 0.08，相对目标占比，小主体自动收紧；旧的单一 0.05 绝对死区在目标占比 0.28 时等于约 18% 相对误差，正是 HK 真实闭环实测到的现象）。v3.2 行为可用 center_tol=0.05、size_tol_abs=0.05、size_tol_rel=0 完整复现，保留给 G1/G3 对照组。",
+
+  "_步长策略": "与 HK 于 2026-12-03 定稿。mode=adaptive（默认）：pan/tilt 常数增益（k_pan=45、k_tilt=42 度每占比，按 HK 相机响应数据回标：局部逆响应 49.5 / 45.1，取其 91% / 93%）；dolly 用状态相关死拍式 S*|dh|/(c*ch²)，c=0.35（本场景标定：针孔模型下响应 ∝ ch²，HK 任务 E 十步数据拟合，算术均值 0.35279），S=0.9（每轮修正 90% 误差）。输出 = round(clamp(prop, min, max), 3)，舍入后**再查一次上下界**（上限 0.5006 不能变成 0.501），并保证舍入不把动作归零；min <= max 在参数校验期强制。mode=fixed 复现 v3.2 步长（pan/tilt 5°、dolly 0.5），供 G1/G3 对照组。dolly_max 默认 0.5 = 末端细调 + 容差修复，**不承诺加快远景推进**（HK 回放：任务 E 十个状态全部饱和在 0.5 以上）；更大的上限（1.0/1.5/2.0）是待 HK 批准的显式实验参数——场景许可的上限不等于默认应该采用的上限。ch < ch_min（0.02）且需要 dolly 时整次显式 invalid（不用 epsilon 伪装成真实主体测量）；pan/tilt 不受影响。cap-to-error 已在 v3 删除：自适应公式下比例步恒小于 cap（S<1），cap 在数学上空洞；防过冲由 S<1 + 状态相关增益 + 容差停机三重机制承担，限幅降低风险但不保证无过冲。ch_min 允许下调（v3.3r2 裁定）：低于 0.02 不在参数校验层拒绝，精度风险由调用方承担；自适应 dolly 的分母下溢为 0 或中间结果非有限（inf/NaN）时整次显式 invalid（v3.3r2 V33-1，HK 复现 dolly_c=5e-324 / 1e-320）。",
+
+  "_两层关系": "本文件的 6 个高层函数（A 的 Agent 调用）建立在 blender_mcp_tcp_v2.py 的 11 个底层工具之上。映射：reset -> set_camera_pose(场景 start_pose) + render_image（只有 allow_restore_pose=True 且无场景配置时才走 restore_pose）；preview -> get_camera_pose + set_camera_pose + render_image + 恢复基准位姿；step -> get_camera_pose + set_camera_pose + render_image；建场景 -> create_object；get_camera_pose 现在同时返回位置和旋转；get_scene_info 是诊断工具，用来查相机/物体/灯光。底层工具全清单见 MCP能力验证结果.md。",
+
+  "predict": {
+    "用途": "双图推理，输入当前图与目标图，返回构图目标(不是相机坐标)",
+    "参数": {
+      "current": {"类型": "图片路径", "说明": "当前渲染图"},
+      "target": {"类型": "图片路径", "说明": "目标图"},
+      "task": {"类型": "字符串", "说明": "本轮任务描述，可空"}
+    },
+    "返回": {
+      "subject": {"类型": "字符串", "说明": "主体名称，如 coffee_cup"},
+      "target_center": {"类型": "[x,y]", "说明": "期望主体中心在画面中的归一化位置，0~1"},
+      "target_height_ratio": {"类型": "浮点数", "说明": "期望主体高度占画面比例，0~1"},
+      "view_angle": {"类型": "字符串", "说明": "期望观察角度，如 front_right"},
+      "camera_height": {"类型": "字符串", "说明": "期望相机高度，如 slightly_above_subject"},
+      "focal_length_mm": {"类型": "数字", "说明": "期望焦距(毫米)，第一周固定则忽略此字段"}
+    },
+    "是否改变相机": false,
+    "错误": ["图片读取失败", "模型返回不是合法 JSON"],
+    "成功样例": {
+      "调用": "predict(current='images/cur.png', target='images/tgt.png', task='靠近主体')",
+      "返回": {"subject": "coffee_cup", "target_center": [0.65, 0.50], "target_height_ratio": 0.60, "view_angle": "front_right", "camera_height": "slightly_above_subject", "focal_length_mm": 50}
+    }
+  },
+
+  "_动作格式": {
+    "说明": "构图目标由程序结合场景算成摄影动作，动作统一用下面的结构。模型不直接输出这个，程序才输出。",
+    "摄影动作名": {
+      "truck": "左右平移",
+      "dolly": "前后移动",
+      "pedestal": "上下升降",
+      "pan": "水平旋转",
+      "tilt": "俯仰旋转"
+    },
+    "结构": {"name": "动作名", "value": "有限数值", "unit": "必填：scene_unit 或 degree（不再按动作名兜底，缺 unit 直接拒绝）"},
+    "样例": {"name": "pan", "value": 5, "unit": "degree"}
+  },
+
+  "reset": {
+    "用途": "把相机复位到某个 case 的起始机位",
+    "参数": {
+      "case_id": {"类型": "字符串", "说明": "图对编号，见 manifest.csv"},
+      "run_id": {"类型": "字符串", "可选": true, "说明": "传了 run_id（或先 set_run_id）时，图片名为 <run_id>_reset_<case>_NNNN.png，序号从 1 开始"},
+      "filename": {"类型": "字符串", "可选": true, "说明": "显式指定输出文件名（只收文件名）；给了就覆盖自动命名"},
+      "output_dir": {"类型": "字符串", "可选": true, "说明": "显式指定输出目录，透传给 render_image"},
+      "allow_restore_pose": {"类型": "布尔", "默认": false, "说明": "默认 false：配置缺失/错误或没有 start_pose 时直接报错；只有显式 true 才退回旧存档位姿"}
+    },
+    "返回": {"frame": "render_image 返回的真实图片路径", "frame_name": "实际使用的文件名", "pose": "场景配置里的起始位姿", "case_id": "原样返回", "run_id": "原样返回/当前 run_id", "scene": "权威映射得到的场景名", "scene_source": "manifest / exact / missing", "scene_loaded": "布尔", "pose_source": "scene=用配置里的 start_pose；restore_pose=仅 allow_restore_pose=True 时退回旧存档"},
+    "是否改变相机": true,
+    "错误": ["case_id 不存在", "manifest 把该 case 映射到缺失/不可解析的 scene.json，或 availability 不是 available：直接报错，不静默退回其他场景", "配置没有 start_pose 且未显式允许 restore_pose"],
+    "成功样例": {"调用": "reset('simple_near_001', run_id='r1')", "返回": {"frame": "D:/out/r1_reset_simple_near_001_0001.png", "pose_source": "scene", "scene": "simple", "scene_source": "manifest"}}
+  },
+
+  "preview": {
+    "用途": "试拍一个动作，返回候选图和临时位姿，但结束后相机恢复到基准位姿(不改正式状态)",
+    "参数": {
+      "base_id": {"类型": "字符串", "说明": "基准 case 编号；用于解析场景做边界/碰撞校验"},
+      "action": {"类型": "对象", "说明": "见 _动作格式；action.name=='stop' 会被拒绝"},
+      "target": {"类型": "字符串", "可选": true, "说明": "可选目标图，用于本机评分"},
+      "run_id": {"类型": "字符串", "可选": true, "说明": "图片名为 <run_id>_preview_NNNN.png，序号从 1 开始"},
+      "filename": {"类型": "字符串", "可选": true, "说明": "显式指定输出文件名（只收文件名）"},
+      "output_dir": {"类型": "字符串", "可选": true, "说明": "显式指定输出目录，透传给 render_image"}
+    },
+    "返回": {"frame": "真实候选图路径", "frame_name": "实际使用的文件名", "pose": "临时位姿对象", "score": "该候选相似度或 null", "case_id": "原样返回", "run_id": "原样返回/当前 run_id"},
+    "是否改变相机": false,
+    "错误": ["动作非法", "action.name=='stop' 会被拒绝：stop 只用于结束本轮，不是相机动作", "场景配置缺失/错误：直接拒绝，不静默跳过碰撞校验", "渲染失败", "render_image 未返回路径"],
+    "成功样例": {"调用": "preview('simple_near_001', {'name':'pan','value':5,'unit':'degree'}, run_id='r1')", "返回": {"frame": "D:/out/r1_preview_0001.png", "pose": {}, "score": 0.82}}
+  },
+
+  "step": {
+    "用途": "正式执行一个动作并提交，返回新帧和真实位姿",
+    "参数": {
+      "action": {"类型": "对象", "说明": "见 _动作格式；unit 必填，action.name=='stop' 会被拒绝"},
+      "base_id": {"类型": "字符串", "说明": "case 编号，用于解析场景做边界/碰撞校验；正式用例必须传，否则校验直接失败"},
+      "run_id": {"类型": "字符串", "可选": true, "说明": "图片名为 <run_id>_step_NNNN.png，序号从 1 开始"},
+      "filename": {"类型": "字符串", "可选": true, "说明": "显式指定输出文件名（只收文件名）"},
+      "output_dir": {"类型": "字符串", "可选": true, "说明": "显式指定输出目录，透传给 render_image"}
+    },
+    "返回": {"frame": "真实新帧路径", "frame_name": "实际使用的文件名", "pose": "提交后的真实位姿", "case_id": "原样返回", "run_id": "原样返回/当前 run_id"},
+    "是否改变相机": true,
+    "错误": ["动作未通过 validate（相机未动）", "动作缺 unit：unit 必填，不再按动作名兜底", "action.name=='stop' 会被拒绝：stop 只用于结束本轮", "越界或碰撞（相机未动）", "场景配置缺失/错误：直接拒绝，不跳过边界/碰撞", "位姿已设置后渲染失败：相机可能已经改变，不回滚，需读回位姿确认", "render_image 未返回路径：报错，不用拼出来的文件名顶替"],
+    "成功样例": {"调用": "step({'name':'pan','value':5,'unit':'degree'}, 'simple_near_001', run_id='r1')", "返回": {"frame": "D:/out/r1_step_0001.png", "pose": {}}}
+  },
+
+  "validate": {
+    "用途": "校验动作是否合法：动作名、数值有限、单位、单步幅度、场景配置、活动区域、路径与障碍相交。边界/碰撞用 current_pose（闭环中的实际当前位姿）；不传才退回 scene.start_pose。场景配置缺失/错误一律明确判不通过，绝不静默跳过。",
+    "参数": {
+      "base_id": {"类型": "字符串", "说明": "case 编号；正式用例走 manifest.csv 的 scene_config（权威）；临时场景名按 scenes/<id>/scene.json 精确命中"},
+      "action": {"类型": "对象", "说明": "见 _动作格式"},
+      "current_pose": {"类型": "对象", "说明": {"location": "[x,y,z]", "rotation": "[rx,ry,rz]"}, "说明2": "闭环中必须传，边界/碰撞才按实际当前位姿算"}
+    },
+    "返回": {"ok": "布尔(是否合法)", "reason": "字符串(拒绝原因)"},
+    "是否改变相机": false,
+    "错误": ["缺 unit（必填）", "value 是布尔/字符串/NaN/inf", "action.name=='stop' 不是相机动作", "超步长", "场景配置缺失/不可读/availability 非 available", "场景配置缺 activity_bounds 或 obstacles（无碰撞也要显式空数组）", "越界", "起终点合法但穿越障碍"],
+    "成功样例": {"调用": "validate('simple_near_001', {'name':'pan','value':5,'unit':'degree'})", "返回": {"ok": true, "reason": ""}}
+  },
+
+  "score": {
+    "用途": "计算画面与目标的相似度，越高越接近(首周用 1-平均绝对差，归一化到0~1)",
+    "参数": {
+      "frame": {"类型": "图片路径", "说明": "待评分画面"},
+      "target": {"类型": "图片路径", "说明": "目标图"}
+    },
+    "返回": {"score": "浮点数 0~1，相同图片为 1"},
+    "是否改变相机": false,
+    "错误": ["图片尺寸不一致", "色域不一致"],
+    "成功样例": {"调用": "score('runs/demo/step_1.png','images/tgt.png')", "返回": {"score": 0.85}}
+  }
+}

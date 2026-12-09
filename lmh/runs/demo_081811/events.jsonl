@@ -1,0 +1,4 @@
+{"ts": 1795652291.305, "event": "round", "n": 1}
+{"ts": 1795652291.307, "event": "preview_candidate", "location": [8, -6, 5], "rotation": [1.1, 0, 0.9], "score": 0.7}
+{"ts": 1795652291.309, "event": "step_committed", "location": [7.36, -6.93, 4.96], "rotation": [1.1, 0, 0.9]}
+{"ts": 1795652291.31, "event": "finish", "steps": 1}

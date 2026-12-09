@@ -1,0 +1,284 @@
+{
+  "scene": "hk_color_geometry",
+  "version": "stage53-v3",
+  "start_pose": {
+    "location": [
+      7.0,
+      -10.0,
+      7.0
+    ],
+    "rotation": [
+      1.125658631324768,
+      -2.329530346401043e-08,
+      0.5793262124061584
+    ]
+  },
+  "activity_bounds": {
+    "x": [
+      -15,
+      15
+    ],
+    "y": [
+      -15,
+      15
+    ],
+    "z": [
+      0.1,
+      15
+    ]
+  },
+  "max_step": {
+    "degree": 15,
+    "scene_unit": 2
+  },
+  "collision_proxy": true,
+  "obstacles": [
+    {
+      "name": "Cube_conservative_proxy",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "half_size": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "name": "HK_Blue_Sphere_conservative_proxy",
+      "center": [
+        1.2,
+        -0.5,
+        0.85
+      ],
+      "half_size": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "name": "HK_Green_Cylinder_conservative_proxy",
+      "center": [
+        -1.0,
+        2.2,
+        0.75
+      ],
+      "half_size": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "name": "HK_Red_Cube_conservative_proxy",
+      "center": [
+        -1.5,
+        0.0,
+        0.8
+      ],
+      "half_size": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "name": "HK_Yellow_Cone_conservative_proxy",
+      "center": [
+        1.2,
+        1.8,
+        1.2
+      ],
+      "half_size": [
+        2,
+        2,
+        2
+      ]
+    }
+  ],
+  "constraint_scope": "HK test operating region; conservative 2-unit half-extents around observed primitive centers. Ground enforced by positive Z bound. Not measured mesh bounds or full collision acceptance.",
+  "source_scene": {
+    "ok": true,
+    "render_engine": "BLENDER_EEVEE",
+    "resolution": [
+      512,
+      512
+    ],
+    "active_camera": "HK_Stage3_Camera",
+    "active_camera_pose": {
+      "location": [
+        7.0,
+        -10.0,
+        7.0
+      ],
+      "rotation": [
+        1.126,
+        -0.0,
+        0.579
+      ]
+    },
+    "objects": [
+      {
+        "name": "Camera",
+        "type": "CAMERA",
+        "location": [
+          7.359,
+          -6.926,
+          4.958
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Cube",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "HK_Blue_Sphere",
+        "type": "MESH",
+        "location": [
+          1.2,
+          -0.5,
+          0.85
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "HK_Fill",
+        "type": "LIGHT",
+        "location": [
+          -4.0,
+          0.0,
+          5.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "energy": 700.0
+      },
+      {
+        "name": "HK_Green_Cylinder",
+        "type": "MESH",
+        "location": [
+          -1.0,
+          2.2,
+          0.75
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "HK_Ground",
+        "type": "MESH",
+        "location": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "HK_Key",
+        "type": "LIGHT",
+        "location": [
+          1.0,
+          -3.0,
+          7.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "energy": 1400.0
+      },
+      {
+        "name": "HK_Red_Cube",
+        "type": "MESH",
+        "location": [
+          -1.5,
+          0.0,
+          0.8
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "HK_Stage3_Camera",
+        "type": "CAMERA",
+        "location": [
+          7.0,
+          -10.0,
+          7.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "HK_Yellow_Cone",
+        "type": "MESH",
+        "location": [
+          1.2,
+          1.8,
+          1.2
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "name": "Light",
+        "type": "LIGHT",
+        "location": [
+          4.076,
+          1.005,
+          5.904
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "energy": 1000.0
+      }
+    ]
+  },
+  "baseline_source": "actual get_camera_pose from retained HK scene.blend"
+}

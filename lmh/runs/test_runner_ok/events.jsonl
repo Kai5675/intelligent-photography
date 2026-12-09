@@ -1,0 +1,3 @@
+{"ts": 1795652292.349, "event": "runner_start", "max_previews": 3, "timeout_sec": 30, "source": "C:\\Users\\27903\\WorkBuddy\\2026-11-23-17-29-09\\runs\\test_runner_ok\\temp_script.py"}
+{"ts": 1795652292.354, "event": "runner_end", "ok": true, "elapsed": 0.004, "error": null}
+{"ts": 1795652292.355, "event": "finish", "steps": 0}
