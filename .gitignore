@@ -88,6 +88,9 @@
 /test-results/loop-ef-20261203/E-target/*
 !/test-results/vlm-live-dc-20261208/D/
 /test-results/vlm-live-dc-20261208/D/*
+!/hk_agent/waterspeed_fusion.py
+!/scripts/waterspeed_compare.py
+!/docs/waterspeed-fusion.md
 !/configs/hk-fixture/scenes/hk_color_geometry/
 /configs/hk-fixture/scenes/hk_color_geometry/*
 !/lmh/docs/deliveries/v3.2-20261202/
