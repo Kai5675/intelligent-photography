@@ -3,7 +3,11 @@
 import argparse
 import os
 import uuid
+import hashlib
+import hmac
+import time
 from pathlib import Path
+from fastapi import Request, HTTPException
 
 # Prevent Gradio telemetry/version pings. Only a loopback HTTP server is needed.
 os.environ['GRADIO_ANALYTICS_ENABLED'] = 'False'
@@ -157,6 +161,7 @@ def create_app(controller=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=7860)
+    parser.add_argument('--managed-lifecycle', action='store_true', help='Local launcher lifecycle; requires an inherited control token')
     parser.add_argument('--allow-api', action='store_true')
     parser.add_argument('--allow-remote', action='store_true')
     parser.add_argument('--allow-live-vlm', action='store_true')
@@ -174,11 +179,50 @@ def main():
             policy.validate()
         except AgentFault as error:
             parser.error(str(error))
-    create_app(DemoController(live_policy=policy)).launch(server_name='127.0.0.1', server_port=args.port, share=False,
+    token = os.environ.pop('HK_DEMO_CONTROL_TOKEN', '')
+    if args.managed_lifecycle and not token:
+        parser.error('Managed lifecycle requires a parent-provided control token')
+    controller = DemoController(live_policy=policy)
+    if args.managed_lifecycle:
+        controller.accepting_tasks = False
+    app = create_app(controller)
+    app.launch(server_name='127.0.0.1', server_port=args.port, share=False,
         css=CSS, theme=gr.themes.Soft(primary_hue='teal', neutral_hue='slate',
             font=['Microsoft YaHei','Segoe UI','sans-serif']),
         allowed_paths=[str(ROOT/'test-results')], max_file_size='10mb',
-        footer_links=[], mcp_server=False, enable_monitoring=False)
+        footer_links=[], mcp_server=False, enable_monitoring=False,
+        prevent_thread_lock=args.managed_lifecycle)
+    if args.managed_lifecycle:
+        install_lifecycle(app.app, controller, token)
+        controller.accepting_tasks = True
+        while True:
+            try:
+                time.sleep(.5)
+            except KeyboardInterrupt:
+                controller.begin_shutdown()
+                if controller.lifecycle_status()['busy']:
+                    print('STOP_DEFERRED: task still running; use the launcher stop command after it finishes.',flush=True)
+                else:
+                    app.close()
+                    break
+
+
+def install_lifecycle(server, controller, token):
+    """Only enabled by the managed entry; never exposes model/SSH credentials."""
+    project_id = hashlib.sha256(str(ROOT.resolve()).lower().encode()).hexdigest()
+    def status():
+        policy = controller.live_policy
+        return {'kind':'hk-photography-demo-v1', 'pid':os.getpid(), 'project_id':project_id,
+                'live':policy.enabled, 'api_budget':policy.api_budget,
+                'action_cap':policy.live_action_cap, 'iterations':policy.max_iterations,
+                **controller.lifecycle_status()}
+    def drain(request: Request):
+        if not hmac.compare_digest(request.headers.get('X-HK-Control',''), token):
+            raise HTTPException(status_code=403, detail='Control token required')
+        controller.begin_shutdown()
+        return status()
+    server.add_api_route('/hk-demo/status', status, methods=['GET'])
+    server.add_api_route('/hk-demo/drain', drain, methods=['POST'])
 
 
 if __name__ == '__main__':

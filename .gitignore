@@ -145,6 +145,8 @@
 !/hk_agent/demo_live.py
 !/hk_agent/demo_service.py
 !/hk_agent/live.py
+!/hk_agent/launch.py
+!/hk_agent/launch_system.py
 !/hk_agent/sftp.py
 !/hk_agent/transfer_files.py
 !/lmh/README.md
@@ -201,6 +203,11 @@
 !/scripts/recorded_paths.py
 !/scripts/remote-mcp-audit.ps1
 !/scripts/run-mcp-audit.ps1
+!/scripts/remote-live-demo-audit.ps1
+!/scripts/start-live-demo.ps1
+!/scripts/stop-live-demo.ps1
+!/启动Live演示.cmd
+!/tests/test_launcher.py
 !/scripts/start-blender-tunnel.ps1
 !/scripts/start-lmh-bridge.py
 !/scripts/start-remote-blender.ps1

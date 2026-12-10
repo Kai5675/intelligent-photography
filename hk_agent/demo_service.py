@@ -119,6 +119,7 @@ class DemoController:
         self.lock = Lock()
         self.active = None
         self.jobs = {}
+        self.accepting_tasks = True
         self.live_policy = live_policy or LivePolicy()
         self.camera_lock = camera_lock
         self.evidence_scope = evidence_scope
@@ -155,6 +156,8 @@ class DemoController:
         if not isinstance(requirements, (tuple, list)) or not requirements or set(requirements)-{'center', 'height_ratio'}:
             raise AgentFault('INVALID_INPUT', '请选择受支持的构图需求')
         with self.lock:
+            if not self.accepting_tasks:
+                raise AgentFault('DEMO_SHUTTING_DOWN', '演示服务正在关闭，不再接受新任务。')
             if self.active is not None:
                 raise AgentFault('DEMO_BUSY', '已有任务运行中；请先停止并等待其结束。')
             output = self.output_root/('demo-'+uuid.uuid4().hex[:12])
@@ -297,6 +300,18 @@ class DemoController:
                     if self.active is job:
                         self.active = None
                     job.done.set()
+
+    def lifecycle_status(self):
+        with self.lock:
+            return {'busy':self.active is not None, 'accepting_tasks':self.accepting_tasks}
+
+    def begin_shutdown(self):
+        """Stop admission first; let the original Agent finish its safe boundary."""
+        with self.lock:
+            self.accepting_tasks = False
+            if self.active is not None:
+                self.active.cancel.set()
+            return {'busy':self.active is not None, 'accepting_tasks':False}
 
     def stop(self, owner):
         with self.lock:

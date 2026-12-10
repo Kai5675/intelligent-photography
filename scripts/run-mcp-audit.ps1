@@ -1,4 +1,5 @@
-param([switch]$Stage53)
+param([switch]$Stage53, [switch]$LiveDemo, [switch]$EmitPayload,
+      [string]$SceneFile='', [string]$ExpectedBackendHash='', [string]$ExpectedLauncherHash='')
 $ErrorActionPreference = 'Stop'
 $remoteScriptPath = Join-Path $PSScriptRoot 'remote-mcp-audit.ps1'
 $remoteScript = [System.IO.File]::ReadAllText($remoteScriptPath)
@@ -25,6 +26,11 @@ Write-Output 'HK_LAUNCHER_AND_BACKEND_HASHES'
 Get-FileHash -LiteralPath 'D:/Virtual_flat/hk/mcp/blender-lmh-service.py','D:/Virtual_flat/lmh/mcp_blender/blender_mcp_tcp.py' -Algorithm SHA256 | Format-List
 '@
 }
+if ($LiveDemo) {
+    if ($SceneFile -notmatch '^D:/Virtual_flat/hk/tests/[a-zA-Z0-9-]+/scene\.blend$' -or $ExpectedBackendHash -notmatch '^[0-9a-fA-F]{64}$' -or $ExpectedLauncherHash -notmatch '^[0-9a-fA-F]{64}$') { throw 'Invalid structured audit parameters.' }
+    $remoteScript = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'remote-live-demo-audit.ps1'))
+    $remoteScript = $remoteScript.Replace('__SCENE_FILE__',$SceneFile).Replace('__BACKEND_HASH__',$ExpectedBackendHash).Replace('__LAUNCHER_HASH__',$ExpectedLauncherHash)
+}
 $buffer = [IO.MemoryStream]::new()
 $gzip = [IO.Compression.GZipStream]::new($buffer, [IO.Compression.CompressionMode]::Compress, $true)
 $bytes = [Text.Encoding]::UTF8.GetBytes($remoteScript)
@@ -36,6 +42,11 @@ $buffer.Dispose()
 $bootstrap = '$p=[Console]::In.ReadLine();if(-not $p){throw "Missing audit payload"};Write-Output "REMOTE_AUDIT_STARTED";$m=[IO.MemoryStream]::new([Convert]::FromBase64String($p.Trim()));$g=[IO.Compression.GZipStream]::new($m,[IO.Compression.CompressionMode]::Decompress);$r=[IO.StreamReader]::new($g);& ([scriptblock]::Create($r.ReadToEnd()));$r.Dispose()'
 $encodedCommand = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($bootstrap))
 if ($encodedCommand.Length -gt 7800) { throw 'Remote command exceeds safe Windows shell length.' }
+if ($EmitPayload) {
+    if (-not $LiveDemo) { throw 'EmitPayload is limited to the structured read-only audit.' }
+    @{payload=$payload;encoded_command=$encodedCommand} | ConvertTo-Json -Compress
+    exit 0
+}
 $reportDir = Join-Path (Split-Path $PSScriptRoot -Parent) 'reports'; $null = New-Item -ItemType Directory -Path $reportDir -Force
 $reportPath = Join-Path $reportDir ("workstation-mcp-audit-{0}.txt" -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
 Write-Host 'LOCAL: SSH will request your password directly. Input is hidden; do not paste it into this script or chat.'

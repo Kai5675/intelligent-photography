@@ -1,6 +1,7 @@
 param([ValidateSet('legacy','lmh')][string]$Service='legacy', [ValidateRange(0,2147483647)][int]$StopPid=0,
       [string]$SceneFile='', [switch]$CpuRender,
-      [ValidateRange(0,2147483647)][int]$ReplaceHKPid=0, [switch]$RefreshReviewedLauncher)
+      [ValidateRange(0,2147483647)][int]$ReplaceHKPid=0, [switch]$RefreshReviewedLauncher,
+      [string]$LogDirectory='')
 $ErrorActionPreference = 'Stop'
 if ($CpuRender -and ($Service -ne 'lmh' -or -not $SceneFile -or $ReplaceHKPid -le 0 -or $StopPid -gt 0)) { throw 'CPU setup requires LMH, retained scene and explicit current HK PID.' }
 if ($SceneFile -and $SceneFile -notmatch '^D:/Virtual_flat/hk/tests/[a-zA-Z0-9-]+/scene\.blend$') { throw 'SceneFile must be an HK test scene.blend path.' }
@@ -121,7 +122,8 @@ $buffer.Dispose()
 $bootstrap = '$ErrorActionPreference="Stop";$ProgressPreference="SilentlyContinue";try{$p=[Console]::In.ReadLine();if(-not $p){throw "Missing payload"};$m=[IO.MemoryStream]::new([Convert]::FromBase64String($p.Trim()));$g=[IO.Compression.GZipStream]::new($m,[IO.Compression.CompressionMode]::Decompress);$r=[IO.StreamReader]::new($g);& ([scriptblock]::Create($r.ReadToEnd()));$r.Dispose()}catch{[Console]::Out.WriteLine("HK_START_FAILED: "+$_.Exception.Message);exit 1}'
 $encodedCommand = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($bootstrap))
 if ($encodedCommand.Length -gt 7800) { throw 'Remote command exceeds safe Windows shell length.' }
-$reports = Join-Path $project 'reports'
+$reports = if ($LogDirectory) { [IO.Path]::GetFullPath($LogDirectory) } else { Join-Path $project 'reports' }
+if (-not $reports.StartsWith(([IO.Path]::GetFullPath((Join-Path $project 'reports')) + '\'), [StringComparison]::OrdinalIgnoreCase) -and $reports -ne (Join-Path $project 'reports')) { throw 'LogDirectory must stay under project reports.' }
 $null = New-Item -ItemType Directory -Path $reports -Force
 $report = Join-Path $reports ('remote-blender-start-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.txt')
 Write-Host 'LOCAL: enter your SSH password at the terminal prompt. Keep the tunnel terminal open too.'

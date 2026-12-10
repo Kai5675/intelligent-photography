@@ -2,19 +2,45 @@
 
 面向虚拟场景的Basic摄影Demo：比较当前图片和目标图片，分析同一主体的位置与大小，生成摄影动作，执行后读取新图，再决定继续调整或停止。可独立运行，不依赖Codex。
 
-**当前版本：LMH v3.3r2。**已完成真实VLM＋Blender的CLI闭环、自动SFTP下载、Gradio Mock/Live集成；Live网页仅完成离线集成验收，7.2B/7.3B真实联合实验尚待确认。集成基线为HK200项测试；发布整理后HK204项通过，LMH146项自测通过。Scripted暂缓。
+**当前版本：LMH v3.3r2。**已完成真实VLM＋Blender的CLI闭环、自动SFTP下载、Gradio Mock/Live集成及统一启动/安全停止。网页Live的D任务已实测完成：3次自主动作、4次API请求、4张新渲染，按构图满足条件停止；A任务也有1次API、0动作的完成记录。受管启动记录确认本次创建的本地服务正常关闭。这些是HK场景的工程验收，不代表所有构图任务、严格摄影质量或远端A首次自动创建均已验收。当前HK226项离线测试、LMH146项自测通过。Scripted暂缓。
 
 **优先阅读：[队友配置指南](docs/team-setup.md)**，包含从零启动Mock、API/SSH/SFTP配置和真实摄影启动顺序。
+
+## Live统一启动与关闭（Windows）
+
+先按配置指南完成虚拟环境、模型环境变量、workstation配置、可信HostKeyAlias和项目外密码文件。随后双击根目录的`启动Live演示.cmd`，或在项目根目录运行：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File './scripts/start-live-demo.ps1'
+```
+
+入口优先使用`.venv-demo`，否则使用`.venv`。不自动安装依赖、创建凭据或新增.env；沿用环境变量，缺少模型密钥且已有.env时才调用原加载脚本。服务器连接参数只读取`ssh -G workstation`。
+
+自动检查资源、HK实例归属、工程路径、源码哈希及本地端口；优先复用符合要求的A/B/C/D。缺少A时调用原启动脚本，不替换不明实例。桥就绪后实际读取场景和相机位姿；网页就绪后自动打开浏览器，仍默认Mock。**启动不调用API、不修改相机、不渲染，也不自动开始摄影任务。**
+
+**人工操作仍有：**新建B隧道会打开窗口输入一次SSH密码，需新建A时再输入一次；保留这些窗口。预检查和图片下载使用现有密码文件自动认证，C/D后台运行。若缺少A但旧B/C占用端口，原脚本门禁仍会拒绝，需先核实并关闭自己的旧窗口。网页中手动选择Live和目标：A使用API上限1、0动作；D使用API上限5、最多4动作。启动授权仍是5次API、4动作、4轮。
+
+主控窗口保持打开。先在网页停止任务并等待结束，再在主控按Ctrl+C；或在另一个终端运行：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File './scripts/stop-live-demo.ps1'
+```
+
+停止请求禁止新任务，等待在途操作及SFTP释放后按D→C→B关闭本次创建的本地进程；既有服务、A窗口和远程Blender保留。不要直接点主控窗口关闭按钮，它不能保证清理。出现`STOP_DEFERRED`时，依赖服务会保留：确认网页任务结束后再次请求停止；进程归属或相机状态不明时交由人工检查，不盲目强杀或自动恢复相机。
+
+日志在`reports/live-demo/live-<编号>/`：包含所有权记录、只读检查结果、生命周期和C/D日志；新A日志也写入这里。B的交互错误显示在其窗口，不记录密码交互。默认网页端口7860；被其他应用占用时尝试7861～7869并打印实际URL，不结束占用进程。
+
+预检查门槛为CPU≤85%、可用内存≥2GiB、每张可见GPU空闲显存≥1GiB；只是保守门槛，不能保证后续渲染资源。无法确认资源时停止，不自动改渲染方案。端口变化时先安全关闭本次服务，修改个人SSH config的Port后重启。原A/B/C/D手动方式继续保留；现有记录已验证服务复用及网页D任务，远端A首次自动创建等分支不据此宣称通过。
 
 ## Mock快速启动（Windows PowerShell）
 
 要求Windows 10/11、64位Python 3.13和Git。当前验证环境是Python 3.13.0；其他Python版本尚未验收。无需服务器、API Key、SSH密码或本地Blender。
 
-公开仓库：[Kai5675/intelligent-photography](https://github.com/Kai5675/intelligent-photography)。以下为团队使用的正式仓库地址；本轮完整新环境复现暂缓，不将其描述为已经验收。
+公开仓库：[Kai5675/intelligent-photography](https://github.com/Kai5675/intelligent-photography)。一键启动功能位于`feat/live-demo-launcher`分支，以下命令直接获取该分支。没有服务器权限也能独立使用Mock。
 
 ```powershell
 $RepositoryUrl = 'https://github.com/Kai5675/intelligent-photography.git'
-git clone $RepositoryUrl intelligent-photography
+git clone --branch feat/live-demo-launcher --single-branch $RepositoryUrl intelligent-photography
 Set-Location intelligent-photography
 python --version  # 须为3.13；否则先选择自己电脑上的Python3.13
 python -m venv .venv
@@ -51,7 +77,7 @@ SSH公网端口来自个人电脑`workstation`别名，与上述内部端口不�
 | test-results/ | 发布仅保留明确白名单内的固定图和小型测试夹具；新任务输出默认不入Git |
 | docs/team-setup.md | 队友配置、Live操作与故障处理 |
 | requirements-*.txt、constraints.txt | 分层依赖及已验收环境的精确版本约束 |
-| .env.example | Live模型配置模板；真实.env不提交且不会自动加载 |
+| .env.example | Live模型配置模板；真实.env不提交，统一启动可调用原脚本读取已有文件 |
 
 完整开发历史、旧实验、外部参考、模型/点云、虚拟环境和缓存保留在原电脑，由发布白名单排除。必要的v3.2/v3.3压缩归档和D4参考因回归校验保留；不是当前运行入口。详情见[LMH索引](lmh/README.md)。
 
@@ -80,7 +106,7 @@ Live初始图来自真实reset/渲染/下载；每轮使用新图分析。正式
 - Basic支持主体位置和大小调整，具有预算、逐轮解释、错误处理、历史最优、结果JSON和图片留档。
 - 像素相似度只是辅助指标，不是摄影美学评分；进入控制容差不等于严格摄影质量达标。
 - 当前主要支持已验收HK场景与红色立方体；Truck、通用主体检测、复杂场景和Scripted均未开放。
-- LMH默认dolly最大步长0.5，不承诺远景推进更快；v3.3r2默认策略的真实收敛效果仍待联合实验。
+- LMH默认dolly最大步长0.5，不承诺远景推进更快；网页D任务已通过，其他任务的精度与效率仍需分别验证。
 - 商业账户、网络和共享服务器资源可能不可用。程序不自动更换服务商，不配置免密SSH，也不建立后台守护进程。
 
 ## CLI与离线测试
@@ -101,9 +127,14 @@ Pop-Location
 
 ## 发布与协作
 
-2026年12月10日：发布白名单已整理并审查，干净源副本的Mock浏览器操作已验证；新虚拟环境依赖安装成功，进一步完整复现按负责人要求暂缓。GitHub克隆与Live实机复验未开展；仓库地址已确认，正式上传单独执行。
+本次一键启动分支`feat/live-demo-launcher`以`main`的`71854aa`为基准，独立发布，不合并main。已经克隆main的队友可执行：
 
-目标为公开仓库[ Kai5675/intelligent-photography ](https://github.com/Kai5675/intelligent-photography)，分支main。首次提交仅包含经过白名单与敏感信息检查的工程文件。不自行添加开源许可证，公开前须确认协作者代码和素材的共享许可。
+```powershell
+git fetch origin
+git switch --track origin/feat/live-demo-launcher
+```
+
+切换前先保存自己的改动，不使用强制切换。安装依赖及本机凭据后，按上文启动。新电脑只要求安装Python3.13和OpenSSH客户端，不要求创建原开发者的磁盘目录。干净目录验证使用已验收的依赖环境，不等同于在全新系统重新安装依赖成功。公开仓库未自行添加开源许可证，代码和素材的进一步分发遵循团队约定。
 
 ```powershell
 # 审查Git有效文件清单、内容/归档及可用的本地Git历史；不提交、不推送

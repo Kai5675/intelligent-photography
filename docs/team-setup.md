@@ -5,11 +5,11 @@
 ## 一、先运行Mock（不需要任何凭据）
 
 1. 安装64位Python 3.13和Git。打开PowerShell，`python --version`须为3.13。没有加入PATH时，用自己电脑Python3.13的可执行路径替代下文`python`，不必创建相同磁盘目录。
-2. 仓库地址为下面的Kai5675/intelligent-photography；完整的新环境复现验收当前暂缓。
+2. 一键启动功能位于`feat/live-demo-launcher`分支，使用以下命令获取；全新系统重新安装依赖未在本轮验收。
 
 ```powershell
 $RepositoryUrl = 'https://github.com/Kai5675/intelligent-photography.git'
-git clone $RepositoryUrl intelligent-photography
+git clone --branch feat/live-demo-launcher --single-branch $RepositoryUrl intelligent-photography
 Set-Location intelligent-photography
 python -m venv .venv
 & '.venv/Scripts/python.exe' -m pip install -c constraints.txt -r requirements-demo.txt
@@ -57,7 +57,7 @@ MCP_MODEL=qwen4-max
 
 如果当前窗口的执行策略阻止本项目.ps1，可先执行`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`，只影响该窗口，不改系统策略。
 
-脚本只接受上述三项，按字面值加载到当前进程，不执行.env内容，不打印值、不修改全局环境。Mock完全不需要这一步；应用不会自动读取.env。新开终端需要重新加载。
+脚本只接受上述三项，按字面值加载到当前进程，不执行.env内容，不打印值、不修改全局环境。Mock完全不需要这一步；直接运行Python入口时需自行加载。统一启动入口在当前进程没有密钥且已有.env时会调用同一加载脚本，否则沿用已有环境变量，并可读取现有用户/计算机级模型配置；它不会创建.env。
 
 ## 四、SSH配置与可信主机
 
@@ -98,6 +98,16 @@ notepad.exe $p
 正式SFTP自动使用`ssh -G workstation`的HostName/Port/User/HostKeyAlias/known_hosts，严格核实身份后密码认证，不搜索SSH Agent或私钥。每个任务复用一个会话，结束关闭；GUI不收集密码。不需要上传公钥或修改远端认证配置。
 
 ## 六、恢复现有A/B/C链路
+
+完成前面的依赖、API、SSH及密码文件配置后，在仓库根目录运行：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File './scripts/start-live-demo.ps1'
+```
+
+也可以双击`启动Live演示.cmd`。具体行为见[README统一启动说明](../README.md#live统一启动与关闭windows)：检查与复用服务，必要时调用下面的原脚本；C/D后台运行，A/B仍保留必要的人工认证。已有记录通过了网页D真实闭环，但不代表其他服务器或A首次创建已验收。启动后保持主控及A/B交互窗口，以下手动方式继续可用。
+
+本地项目路径由脚本自动计算；以下`D:/Virtual_flat/...`均为**现有服务器**的部署路径，不是队友电脑的路径要求。当前默认工程为`D:/Virtual_flat/hk/tests/photo-20261124-24063744f9/scene.blend`，需负责人确认仍然存在。可用`-SceneFile`指定同一HK场景的其他合规工程路径，但不能据此切换未验收场景。Blender安装位置、远端后端路径及源码哈希也属于现有部署约定；它们变化时应重新审查，不能为了启动直接绕过哈希。
 
 先与其他使用者协调，不能同时从多台电脑操作同一相机。打开仓库所在目录，**先审查，不重复启动Blender**：
 
@@ -143,6 +153,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File './scripts/start-blender
 
 三个授权标志必须齐全，否则不能开放Live。网页打开和模式选择本身不发API或摄影动作。选择Live后：
 
+建议第一次先选**基准构图A**，将API上限设为1、动作上限设为0，确认真实初始图可渲染、下载且零动作停止。成功后再选**大幅水平目标D**，API上限5、动作/迭代上限4；观察新图逐轮变化，不把进入控制容差等同于严格摄影质量。不要同时运行别人的相机任务。
+
 1. 选择预设目标A/C/D，或者上传同一个HK场景、同一个red_cube的512×512图片；上传须确认来源。红色主体检查不是通用场景匹配器。
 2. 选择主体位置/大小及预算。A强制0动作。API上限1～5、动作上限0～4，网页不能突破启动授权；渲染上限是任务动作上限＋1。
 3. 点击开始。初始化核对模型配置、真实场景/机位与SFTP，不额外发API探测；随后reset并实际渲染、下载初始图。
@@ -153,10 +165,14 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File './scripts/start-blender
 
 ## 八、结束、重连和常见问题
 
+统一启动时：先在网页停止任务并等结束，再在主控Ctrl+C，或另开终端执行`powershell.exe -NoProfile -ExecutionPolicy Bypass -File './scripts/stop-live-demo.ps1'`。等待主控显示`STOPPED`后退出；只按D→C→B清理本次创建的本地进程，远端Blender与既有服务保留。`STOP_DEFERRED`表示状态忙碌或无法确认，依赖服务不会强制关闭；检查网页/日志后再次请求停止，不直接关主控窗口。
+
 - 正常结束后SFTP自动关闭。先停止并等待任务结束，再关闭Demo终端；然后按需要在C/B终端Ctrl+C关闭自己的桥和隧道，它们不会保证同时关闭远端Blender。
 - 复用他人的HK实例时不要停止远端进程。仅自己本次启动、实际PID和归属已核实且获准时，可执行`start-remote-blender.ps1 -Service lmh -StopPid <实际PID>`；不确定则请负责人处理，不注销共享用户。
 - 公网端口变更：先安全结束任务，修改个人SSH config的Port，重建B（必要时C）。新SFTP会话读取新配置；任务中检测到变化会停止，不跨服务器继续动作。无需重新导入相同HostKeyAlias密钥，也不应放宽身份检查。
 - API失败：检查当前终端已加载配置及账户权限；失败请求也计预算，不自动换模型或无限重试。
+- SSH认证失败：先核对`ssh -G workstation`的账号与最新端口，检查项目外密码文件是否为UTF-8单行；A/B窗口人工输入的密码与文件应对应同一账户。认证失败不自动反复尝试，不降低主机校验，也不改远端认证文件。
+- 端口冲突：13855/9877已有未知服务时启动器拒绝复用，核实归属后由本人关闭；7860被无关应用占用时会选7861～7869，浏览器打开的是主控打印的实际URL。没有空闲网页端口则停止，不结束占用进程。
 - 下载失败：不会重复摄影动作；旧图/旧评分无效，读回位姿。最多一次明确网络中断重连/同文件补传，认证或密钥错误不重试，也不自动退回交互SCP。
 - 主体或场景不匹配、资源不足、机位未知：停止，保留原记录，不通过改默认坐标、修改LMH源码或强行复位掩盖错误。
 
@@ -171,4 +187,4 @@ Pop-Location
 
 完整测试安装SFTP依赖后执行，使用模拟网络依赖，不需要真实API/服务器。发布副本中的部分历史JSON保留原始绝对路径用于证据追溯，历史分析工具只按本仓库位置解析资源，不要求建立原作者目录。
 
-Mock和CLI可在新目录直接复现；Live还依赖外部账户、网络、远端已部署的HK场景及任务授权。最新Live网页尚待真实联合验收，不能把本轮离线界面测试当作真实摄影成果。扩展新场景须有权威manifest、真实边界/障碍、相机与主体约定及独立验收，不能只换一张图。
+Mock和CLI不依赖原开发路径；Live仍依赖外部账户、网络、远端已部署的HK场景及任务授权。网页D已有真实工程验收证据，本次发布检查不新增API、SSH登录或渲染。任务C/E等新版摄影效果及复杂场景仍需单独验证。扩展新场景须有权威manifest、真实边界/障碍、相机与主体约定及独立验收，不能只换一张图。
