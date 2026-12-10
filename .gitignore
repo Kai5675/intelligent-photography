@@ -91,6 +91,9 @@
 !/hk_agent/waterspeed_fusion.py
 !/scripts/waterspeed_compare.py
 !/docs/waterspeed-fusion.md
+!/docs/assets/
+/docs/assets/*
+!/docs/assets/coach-original.zip
 !/configs/hk-fixture/scenes/hk_color_geometry/
 /configs/hk-fixture/scenes/hk_color_geometry/*
 !/lmh/docs/deliveries/v3.2-20261202/

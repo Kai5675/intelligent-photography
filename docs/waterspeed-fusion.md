@@ -12,7 +12,9 @@
 
 ## 本地运行
 
-准备包含 `coach/` 的本地 Coach 工作目录。该目录中还应有 `waterspeed-qwen-auto/trace.jsonl`、`waterspeed-qwen-verified/trace.jsonl` 和 `waterspeed-qwen-reverse-check/trace.jsonl`。这些记录、场景和渲染图留在本地。
+[下载原 Coach 归档](assets/coach-original.zip)，解压到新建的本地 `coach_virtual/coach/` 目录。归档包含原 Coach 源码和 Waterspeed 示例场景、A/B 帧及参考位姿。归档 SHA-256 为 `2349d12774e3d8bd78e0f3c432c6d9b1e645c5f094219fcd3b8fe0cad3668267`。
+
+重跑三方对照时，`coach_virtual/` 还应包含 `waterspeed-qwen-auto/trace.jsonl`、`waterspeed-qwen-verified/trace.jsonl` 和 `waterspeed-qwen-reverse-check/trace.jsonl`。历史运行日志和生成的结果保留在本地。
 
 ```powershell
 $coachRoot = (Resolve-Path -LiteralPath '..\coach_virtual').Path
