@@ -84,7 +84,49 @@ def local_mode(strategy, case, requested):
     return requested or preferred
 
 
-def run(args):
+def daily_inputs(case):
+    if case not in ('ab', 'ba', 'vase'):
+        raise SystemExit('Unknown case')
+    ctx = DEV/'configs/local'
+    task = read(ctx/'tasks.json')[case]
+    scene = load_scene(case,{case:ctx/(case+'.json')},ctx/'data/manifest.csv')
+    if task['scene_id'] != scene['scene'] or not task['visual_subject'].strip():
+        raise SystemExit('Missing or inconsistent scene/subject binding')
+    if (set(task['subject_binding']) not in ({'collection'}, {'object'}) or
+            not all(task['subject_binding'].values()) or not task['allowed_actions'] or
+            set(task['allowed_actions']) - {'pan','tilt','dolly','orbit'}):
+        raise SystemExit('Invalid subject binding or action permissions')
+    if ('orbit' in task['allowed_actions']) != bool(scene.get('orbit')):
+        raise SystemExit('Orbit requires both scene authorization and task permission')
+    task['safety'] = scene
+    assets = Path(os.environ.get('HK_PHOTO_ASSETS', DEV/'assets/local')).resolve()
+    base = assets/task['scene_id']
+    d = assets/case
+    target = d/'target.png'
+    if not target.exists():
+        # Only accept the pinned, metadata-free RGB copy of this exact reference.
+        target = DEV/'history/images'/(task['target_sha256'][:20]+'.png')
+        task['target_sha256'] = task['display_sha256']
+    for file in (base/'scene.blend', target):
+        if not file.is_file():
+            raise SystemExit(f'Missing {file}. See docs/semantic-lite.md')
+    # The release copies differ only in sanitized embedded filesystem paths.
+    if task.get('release_scene_sha256') == digest(base/'scene.blend'):
+        task['scene_sha256'] = task['release_scene_sha256']
+    task['base'] = str(base)
+    verify_inputs(task, scene, case, base, target)
+    return task, scene, target, ctx
+
+
+def verify_inputs(task, scene, case, base, target):
+    if (scene != task['safety'] or task['case_id']!=case or
+            scene['start_pose'] != task['initial_camera']['pose'] or
+            digest(base/'scene.blend')!=task['scene_sha256'] or
+            digest(target)!=task['target_sha256']):
+        raise SystemExit('Scene, start pose or target integrity check failed')
+
+
+def run(args, *, job=None, uploaded=None, bridge=None):
     live = args.live or args.local
     if live and not os.environ.get('DASHSCOPE_API_KEY'):
         raise SystemExit('Missing model environment')
@@ -93,29 +135,7 @@ def run(args):
         args.mode = local_mode(args.strategy, case, args.mode)
     daily = args.inspect or args.local
     if daily:
-        ctx = DEV/'configs/local'
-        task = read(ctx/'tasks.json')[case]
-        scene = load_scene(case,{case:ctx/(case+'.json')},ctx/'data/manifest.csv')
-        if task['scene_id'] != scene['scene'] or not task['visual_subject'].strip():
-            raise SystemExit('Missing or inconsistent scene/subject binding')
-        if (set(task['subject_binding']) not in ({'collection'}, {'object'}) or
-                not all(task['subject_binding'].values()) or not task['allowed_actions'] or
-                set(task['allowed_actions']) - {'pan','tilt','dolly','orbit'}):
-            raise SystemExit('Invalid subject binding or action permissions')
-        if ('orbit' in task['allowed_actions']) != bool(scene.get('orbit')):
-            raise SystemExit('Orbit requires both scene authorization and task permission')
-        task['safety'] = scene
-        assets = Path(os.environ.get('HK_PHOTO_ASSETS', DEV/'assets/local')).resolve()
-        base = assets/task['scene_id']
-        d = assets/case
-        target = d/'target.png'
-        if not target.exists():
-            # Only accept the pinned, metadata-free RGB copy of this exact reference.
-            target = DEV/'history/images'/(task['target_sha256'][:20]+'.png')
-            task['target_sha256'] = task['display_sha256']
-        for file in (base/'scene.blend', target):
-            if not file.is_file():
-                raise SystemExit(f'Missing {file}. See docs/semantic-lite.md')
+        task, scene, target, ctx = daily_inputs(case)
     else:
         work = ROOT/'cases'/case
         d = work/'inputs/control'
@@ -127,12 +147,8 @@ def run(args):
         scene = load_scene(case,{case:ctx/'scenes'/task['safety']['scene']/'scene.json'},ctx/'data/manifest.csv')
         task['allowed_actions'] = ['pan','tilt','dolly'] + (['orbit'] if scene.get('orbit') else [])
         base = (STILL if case=='vase' else STAGE)/'inputs/control'
-    task['base'] = str(base)
-    if (scene != task['safety'] or task['case_id']!=case or
-            scene['start_pose'] != task['initial_camera']['pose'] or
-            digest(base/'scene.blend')!=task['scene_sha256'] or
-            digest(target)!=task['target_sha256']):
-        raise SystemExit('Scene, start pose or target integrity check failed')
+        task['base'] = str(base)
+        verify_inputs(task, scene, case, base, target)
     semantic = args.strategy=='semantic-lite'
     cap = (6 if semantic else 5) if live or args.inspect else 3
     if args.inspect:
@@ -147,12 +163,20 @@ def run(args):
         return
     # Historical slots remain exclusive. Daily runs get their own non-overwriting directory.
     if args.local:
-        out = DEV/'runs/local'/f"{time.strftime('%Y%m%d-%H%M%S')}-{case}-{args.strategy}-{time.time_ns()}"
+        out = job.output if job else DEV/'runs/local'/f"{time.strftime('%Y%m%d-%H%M%S')}-{case}-{args.strategy}-{time.time_ns()}"
     else:
         out = ROOT/('take'+str(args.slot) if live else 'tool-check')
     audit = Audit(out)
+    if uploaded is not None:
+        if job is None:
+            raise ValueError('Web upload requires a local job')
+        target = out/'uploaded.png'
+        target.write_bytes(uploaded)
+        task['target_sha256'] = digest(target)
     print(out,flush=True)
     b = Budget(logical=cap if live else 0,sends=cap if live else 0,actions=cap-1,renders=cap)
+    if job:
+        job.meter = b
     camera = Camera(audit,b,task)
     tools = RecordingTools(audit,b)
     assert Path(tools.identity['path'])==DEV/'lmh/agent_tools.py'
@@ -165,6 +189,7 @@ def run(args):
     photo = Task(instruction,mode)
     audit.save('experiment_manifest.json',dict(strategy=args.strategy,case=case,live=live,
         scene=task['scene_sha256'],target=task['target_sha256'],tool=tools.identity,
+        target_source='upload' if uploaded is not None else 'preset',
         subject=task['visual_subject'],instruction=instruction if semantic else None,
         sources={f:digest(DEV/f) for f in ['hk_agent/adapters.py','hk_agent/core.py','hk_agent/semantic.py',
         'hk_agent/local_backend.py','hk_agent/local_audit.py','scripts/semantic_lite.py','scripts/semantic_worker.py']},budget=b.snapshot()))
@@ -177,10 +202,17 @@ def run(args):
                 audit=lambda event,**fields:audit.event('commercial_'+event,**fields))
         else:
             client = Fixture()
-        agent = (SemanticAgent if semantic else Agent)(tools=tools,analyzer=PairAnalyzer(client),
+        agent_class = SemanticAgent if semantic else Agent
+        extras = {'task':photo} if semantic else {}
+        if job:
+            agent_class = bridge[semantic]
+            extras.update(job=job, delay=0)
+        agent = agent_class(tools=tools,analyzer=PairAnalyzer(client),
             executor=executor,images=ImageStore(out/'frames'),scene=scene,case_id=case,
             subject=task['visual_subject'],target=target,output=out/'native',
-            config=Config(max_iterations=cap-1,route=args.strategy),**({'task':photo} if semantic else {}))
+            config=Config(max_iterations=cap-1,route=args.strategy),**extras)
+        if job:
+            audit.listener = agent.on_local_event
         if live:
             result = agent.run()
         else:
@@ -190,6 +222,10 @@ def run(args):
         audit.save('run_result.json',dict(reason=result['stop_reason'],budget=b.snapshot(),
             elapsed=time.monotonic()-started,errors=result['errors'],successful_renders=camera.successful_renders))
         print(result['stop_reason'],b.used,flush=True)
+        if job:
+            agent.state['elapsed_seconds'] = time.monotonic()-started
+            agent.persist()
+            return agent.state
         if not live:
             assert result['stop_reason']=='SEMANTIC_TASK_SATISFIED'
             assert client.images==[r['sha256'] for r in camera.capture_rows] and client.images[0]!=client.images[1]

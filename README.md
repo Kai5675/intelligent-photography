@@ -1,29 +1,36 @@
 # 智能摄影Agent
 
-面向虚拟场景的智能摄影项目。比较当前图片和目标图片，分析同一主体的位置与大小，生成摄影动作，执行后读取新图，再决定继续调整或停止。可独立运行，不依赖Codex。
+双击根目录的 **[启动摄影.cmd](启动摄影.cmd)**，输入1、2或3打开对应网页。按回车取消。第一次使用建议先看历史页的“三方对照”。
 
-**原Basic交付基线为LMH v3.3r2。**已完成真实VLM＋Blender的CLI闭环、自动SFTP下载、Gradio Mock/Live集成及统一启动/安全停止。网页Live的D任务已实测完成：3次自主动作、4次API请求、4张新渲染，按构图满足条件停止；A任务也有1次API、0动作的完成记录。受管启动记录确认本次创建的本地服务正常关闭。这些是HK场景的工程验收，不代表所有构图任务、严格摄影质量或远端A首次自动创建均已验收。基线HK226项离线测试、LMH146项自测通过。Scripted暂缓。
+|选项|如何使用|需要准备|
+|---|---|---|
+|1　历史实验|六组真实记录、逐轮浏览、三方对照。可直接打开 [history/index.html](history/index.html)|全套图片已随Git提供，浏览器即可，断网可看|
+|2　本地实时|选Basic或Semantic-Lite、汽车或白陶、摄影任务及目标图。点击“开始摄影”才会渲染和计费|Python 3.13、requirements-demo.txt、本地Blender、场景包、Qwen4-Max权限|
+|3　远程实时|确认REMOTE后打开原Gradio网页，默认Mock，手动选择Live|原HK专用场景，Basic。需配置工作站、SSH、SFTP、模型及相关依赖|
 
-**[团队交接与实验结论](docs/team-handoff.md)** · [本地资产与运行](docs/semantic-lite.md) · [原Basic网页配置](docs/team-setup.md)，包含从零启动Mock、API/SSH/SFTP配置和真实摄影启动顺序。
+[D7下载页](https://github.com/Kai5675/intelligent-photography/releases/tag/semantic-lite-d7) · [完整离线网页](https://github.com/Kai5675/intelligent-photography/releases/download/semantic-lite-d7/history-full.zip) · [本地场景包](https://github.com/Kai5675/intelligent-photography/releases/download/semantic-lite-d7/local-scenes.zip)
+
+**下载不要重复。** 已克隆本分支只需将local-scenes.zip解压到仓库根目录。只看历史可单独下载history-full.zip，解压后打开history/index.html。两个包都不含密钥。旧waterspeed-images.zip已不需要。缺少本地场景不影响历史展示和原远程链路。
+
+[团队交接与实验结论](docs/team-handoff.md) · [本地安装、资产校验与任务](docs/semantic-lite.md) · [原Basic网页及远程配置](docs/team-setup.md)
 
 ## 统一入口（Windows）
 
-双击[启动摄影.cmd](启动摄影.cmd)。先选历史展示或实时摄影，再按需选后端、策略、场景和任务。回车取消。原有Basic网页和实验CLI继续保留。
+```powershell
+.\启动摄影.cmd
+.\启动摄影.cmd -Mode history
+.\启动摄影.cmd -Mode local
+.\启动摄影.cmd -Mode remote
+```
 
-|用途|入口及条件|
-|---|---|
-|浏览历史实验|菜单第1项，或直接打开[离线网页](history/index.html)。含六组记录和三方对照，汽车图片需另装团队包，不需要Python、凭据或Blender。|
-|本地实时摄影|菜单第2项 → Local。使用本地Blender与Qwen4-Max，可选Basic或Semantic-Lite。需配置本机Blender并安装场景包，确认LIVE后才计费。|
-|远程实时摄影|菜单第2项 → Remote。输入REMOTE后调用原一键启动器，仅支持HK专用场景和Basic。网页初始为Mock，须在网页中手动开始Live。|
-
-本分支LMH版本为3.3r2+orbit.1。远程Semantic-Lite和orbit尚未验收，不在远程入口开放。配置、离线检查命令和已支持的任务见[本地与远程入口说明](docs/semantic-lite.md)。
+指定模式时追加 `-CheckOnly` 只做离线检查。网页端口统一见configs/web.json。本地不启动SSH，远程公网端口只在个人SSH配置的workstation中维护。端口尚未确认时请勿启动远程模式。本分支LMH版本为3.3r2+orbit.1，远程Semantic-Lite和orbit尚未验收，入口禁用。
 
 ## Live统一启动与关闭（Windows）
 
-先按配置指南完成虚拟环境、模型环境变量、workstation配置、可信HostKeyAlias和项目外密码文件。随后双击根目录的`启动Live演示.cmd`，或在项目根目录运行：
+先按配置指南完成虚拟环境、模型环境变量、workstation配置、可信HostKeyAlias和项目外密码文件。随后在项目根目录运行下方命令。旧启动Live演示.cmd仅作兼容包装。
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File './scripts/start-live-demo.ps1'
+.\启动摄影.cmd -Mode remote
 ```
 
 入口优先使用`.venv-demo`，否则使用`.venv`。不自动安装依赖、创建凭据或新增.env；沿用环境变量，缺少模型密钥且已有.env时才调用原加载脚本。服务器连接参数只读取`ssh -G workstation`。
@@ -48,11 +55,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File './scripts/stop-live-dem
 
 要求Windows 10/11、64位Python 3.13和Git。当前验证环境是Python 3.13.0；其他Python版本尚未验收。无需服务器、API Key、SSH密码或本地Blender。
 
-公开仓库：[Kai5675/intelligent-photography](https://github.com/Kai5675/intelligent-photography)。一键启动功能位于`codex/semantic-lite`分支，以下命令直接获取该分支。没有服务器权限也能独立使用Mock。
+公开仓库：[Kai5675/intelligent-photography](https://github.com/Kai5675/intelligent-photography)。一键启动功能位于`semantic-lite`分支，以下命令直接获取该分支。没有服务器权限也能独立使用Mock。
 
 ```powershell
 $RepositoryUrl = 'https://github.com/Kai5675/intelligent-photography.git'
-git clone --branch codex/semantic-lite --single-branch $RepositoryUrl intelligent-photography
+git clone --branch semantic-lite --single-branch $RepositoryUrl intelligent-photography
 Set-Location intelligent-photography
 python --version  # 须为3.13；否则先选择自己电脑上的Python3.13
 python -m venv .venv
@@ -139,11 +146,11 @@ Pop-Location
 
 ## 发布与协作
 
-本次交付分支`codex/semantic-lite`以原Basic分支的`48fcd3c`为基准，独立发布，不合并main。已经克隆main的队友可执行：
+本次交付分支`semantic-lite`以原Basic分支的`48fcd3c`为基准，独立发布，不合并main。已经克隆main的队友可执行：
 
 ```powershell
-git fetch origin refs/heads/codex/semantic-lite:refs/remotes/origin/codex/semantic-lite
-git switch --track origin/codex/semantic-lite
+git fetch origin refs/heads/semantic-lite:refs/remotes/origin/semantic-lite
+git switch --track origin/semantic-lite
 ```
 
 切换前先保存自己的改动，不使用强制切换。安装依赖及本机凭据后，按上文启动。新电脑只要求安装Python3.13和OpenSSH客户端，不要求创建原开发者的磁盘目录。干净目录验证使用已验收的依赖环境，不等同于在全新系统重新安装依赖成功。公开仓库未自行添加开源许可证，代码和素材的进一步分发遵循团队约定。
@@ -155,4 +162,4 @@ git switch --track origin/codex/semantic-lite
 & '.venv/Scripts/python.exe' -B -X utf8 scripts/prepare-release.py --output "$env:TEMP/photography-clean-copy"
 ```
 
-发现疑似凭据、已跟踪的白名单外文件或历史凭据时阻止导出，须人工处理；脚本不重写Git历史、不自动删文件。自动扫描不能保证发现所有形式的敏感信息，推送前仍需复核清单。新渲染和含个人路径的历史记录只在确有离线回归依赖时保留，均不代表本轮新摄影成果。
+发现疑似凭据、已跟踪的白名单外文件或历史凭据时阻止导出，须人工处理；脚本不重写Git历史、不自动删文件。自动扫描不能保证发现所有形式的敏感信息，推送前仍需复核清单。历史展示仅发布精选图片和脱敏数据，真实请求、私人配置和运行日志留在本机。

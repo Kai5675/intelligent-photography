@@ -83,5 +83,4 @@ class LocalDeliveryTests(unittest.TestCase):
             self.assertEqual(entry['renders'],len(entry['frames']))
             for name in [entry['target']] + [f['image'] for f in entry['frames']]:
                 self.assertRegex(name, r'^images/[0-9a-f]{20}\.png$')
-                if 'vase' in entry['id']:
-                    self.assertTrue((root/name).is_file())
+                self.assertTrue((root/name).is_file())

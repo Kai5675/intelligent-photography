@@ -1,6 +1,6 @@
 # Semantic-Lite本地摄影入口
 
-开发分支 `codex/semantic-lite` 基于 `48fcd3c844943a628a79c3246333c343b637e0e6`。本地入口使用本分支的执行器和配置。原Basic和远程网页继续可用。先看[团队交接](team-handoff.md)了解实验结论。
+开发分支 `semantic-lite` 基于 `48fcd3c844943a628a79c3246333c343b637e0e6`。本地入口使用本分支的执行器和配置。原Basic和远程网页继续可用。先看[团队交接](team-handoff.md)了解实验结论。
 
 ## 日常运行与离线检查
 
@@ -14,7 +14,7 @@
 
 本地策略和摄影任务分开选择。Basic只支持 `composition_only`。Semantic-Lite也支持纯构图，汽车ab及ba默认 `match_view`，白陶vase默认 `keep_view`。这两条汽车路线参考面不同，因此不用于保持观察面。白陶参考只做同面精调，场景未授权环绕。不支持的组合会在启动前拒绝，不自动切换到远程。
 
-本地入口先核对可执行文件、场景与目标哈希、主体绑定和配置，再显示预算。输入LIVE才启动单次真实运行，使用进程中的模型配置，密钥缺失时可从当前工程未跟踪的.env加载。Basic最多5次请求、4个动作、5张图，Semantic-Lite最多6次请求、5个动作、6张图。每次写入独立的 `runs/local/<日期时间>-<案例>-<策略>-<唯一编号>/`，目录会显示在终端。查看run_result.json、captures.json、executions下的PNG及native/result.json。日常运行不占用历史take编号，不自动评估或更新历史网页。
+本地入口先核对可执行文件、场景与目标哈希、主体绑定和配置，再显示预算。点击网页“开始摄影”才启动单次真实运行，使用进程中的模型配置，密钥缺失时可从当前工程未跟踪的.env加载。Basic最多5次请求、4个动作、5张图，Semantic-Lite最多6次请求、5个动作、6张图。每次写入独立的 `runs/local/<日期时间>-<案例>-<策略>-<唯一编号>/`，目录会显示在终端。查看run_result.json、captures.json、executions下的PNG及native/result.json。日常运行不占用历史take编号，不自动评估或更新历史网页。
 
 ## 从干净克隆准备本地摄影
 
@@ -22,25 +22,35 @@ Windows、Python 3.13、Blender 5.3.1。下载[官方Blender](https://www.blende
 
 ```powershell
 python -m venv .venv
-& ./.venv/Scripts/python.exe -m pip install -c constraints.txt -r requirements-core.txt
+& ./.venv/Scripts/python.exe -m pip install -c constraints.txt -r requirements-demo.txt
 if (!(Test-Path configs/blender.local.json)) { Copy-Item configs/blender.example.json configs/blender.local.json }
 ```
 
-把 `configs/blender.local.json` 的 `executable` 填为自己的blender.exe完整路径，建议用正斜杠。也可临时设置 `HK_BLENDER_EXE`。解析顺序为环境变量、本仓库配置、已指定的HK_LOCAL_PROJECT配置、PATH。菜单可复用同一Git主工作区配置和虚拟环境，优先本仓库的.venv-demo、.venv。后台运行启用factory-startup和disable-autoexec。本地不需要SSH、MCP、Gradio或SFTP。真实计费前按[模型配置](team-setup.md)在本机进程或未跟踪的.env提供DASHSCOPE_API_KEY，仅用可信HTTPS端点，本地策略固定qwen4-max。
+把 `configs/blender.local.json` 的 `executable` 填为自己的blender.exe完整路径，建议用正斜杠。也可临时设置 `HK_BLENDER_EXE`。解析顺序为环境变量、本仓库配置、已指定的HK_LOCAL_PROJECT配置、PATH。菜单可复用同一Git主工作区配置和虚拟环境，优先本仓库的.venv-demo、.venv。后台运行启用factory-startup和disable-autoexec。本地网页使用Gradio，不需要SSH、MCP或SFTP。真实计费前按[模型配置](team-setup.md)在本机进程或未跟踪的.env提供DASHSCOPE_API_KEY，仅用可信HTTPS端点，本地策略固定qwen4-max。
 
 ### 获取场景和图片
 
-程序不自动下载。向项目资料保管人索取下表中已获许可的包。解压到仓库根目录，保留目录结构，仅补充缺失文件。用 `Get-FileHash 文件名.zip` 比对SHA256。只浏览白陶无需安装任何包。
+[D7下载页](https://github.com/Kai5675/intelligent-photography/releases/tag/semantic-lite-d7) · [完整离线网页](https://github.com/Kai5675/intelligent-photography/releases/download/semantic-lite-d7/history-full.zip) · [本地场景包](https://github.com/Kai5675/intelligent-photography/releases/download/semantic-lite-d7/local-scenes.zip)
 
-|包|用途|SHA256|
-|---|---|---|
-|waterspeed-images.zip|补充history/images中的10张汽车PNG，仅授权成员使用|18680a6ac1a8e9c27ab4b76acdb444062066e74d4470e0481d99cdc98654b496|
-|local-scenes.zip|仅供获准的团队成员本机使用。含下面两份场景，不含目标机位文件|e0101b2ed463229dc56a9a8fb1677f3011dfdda4a9621808e78de888e3b35f82|
+程序不自动下载。完整仓库已有六组记录和21张图片。只看历史的人无需本地场景，也无需Python。使用本地摄影的队友将local-scenes.zip解压到仓库根目录，保留目录结构。已有旧原件可继续使用，请勿覆盖。两个新场景只清理了内嵌的本机路径，启动时按版本校验哈希，文件变动会拒绝运行。
 
-- 汽车用 `assets/local/waterspeed/scene.blend`。也可从[队友的固定版本归档](https://github.com/Kai5675/intelligent-photography/blob/7572a3f8f611240d48d4fea616bb24195373ffdb/docs/assets/coach-original.zip)中仅取 `samples/waterspeed/Waterspeed_camera_demo.blend` 改名放入。汽车还需图片包。归档A/B预览图与实验参考PNG哈希不同，不能代替。未发现对外再分发许可，汽车场景和渲染图不入公开Git。
+|包名|独立用途|字节数|SHA256|
+|---|---|---:|---|
+|history-full.zip|无仓库时单独解压，打开history/index.html|4066180|64ce1c77e4f84edd45dc204e3f995f4d7ff665627a31182878e986949a06b849|
+|local-scenes.zip|本地摄影的两份场景，目标图已在仓库内|4835019|49cc78adc31690d6951a9ad5a405e6b9587d49846c202f86176ac792611d8712|
+
+```powershell
+Get-FileHash .\local-scenes.zip
+Expand-Archive .\local-scenes.zip -DestinationPath .
+.\启动摄影.cmd -Mode local -Case ab -CheckOnly
+.\启动摄影.cmd -Mode local -Case ba -CheckOnly
+.\启动摄影.cmd -Mode local -Case vase -CheckOnly
+```
+
+- 汽车用 `assets/local/waterspeed/scene.blend`，源自[团队Coach归档](https://github.com/Kai5675/intelligent-photography/blob/7572a3f8f611240d48d4fea616bb24195373ffdb/docs/assets/coach-original.zip)。项目负责人已确认Waterspeed允许对外再分发。保留原主体方向和Orbit look-at对象。不要用Coach归档中的预览图替换实测参考。
 - 白陶用 `assets/local/window_vase/scene.blend`。本项目自搭摄影棚使用Poly Haven的[Ceramic Vase 02](https://polyhaven.com/a/ceramic_vase_02)和[Wood Table 001](https://polyhaven.com/a/wood_table_001)，2K，按[官方CC0许可](https://polyhaven.com/license)使用。原始模型和材质不含灯光、相机和场景配置，复现实验须使用已打包的场景。可单独向项目方索取这个文件。白陶目标图已在Git中。
 - 可将环境变量 `HK_PHOTO_ASSETS` 设为包含上述两个场景目录的绝对路径。优先使用该资产根目录下 `ab/target.png`、`ba/target.png` 或 `vase/target.png` 的历史原件，缺失时读取history/images的去元数据版本。两份分别校验哈希，已逐像素核实RGB一致。错误文件不自动回退。不要把展示图的文件名改成原件名。运行清单记录实际发送版本。
-- 执行上面的本地检查命令，按需替换成 `-Case ba` 或 `-Case vase -Task keep_view`。检查通过仅确认静态输入，不能验证引擎或API。去掉 `-CheckOnly` 后仍须确认LIVE。直接Python命令 `scripts/semantic_lite.py --local` 没有交互确认，会实际渲染和计费。
+- 执行上面的本地检查命令，按需替换成 `-Case ba` 或 `-Case vase -Task keep_view`。检查通过仅确认静态输入，不能验证引擎或API。去掉 `-CheckOnly` 打开本地网页。直接Python命令 `scripts/semantic_lite.py --local` 没有交互确认，会实际渲染和计费。
 
 ## 远程边界
 
@@ -60,6 +70,9 @@ if (!(Test-Path configs/blender.local.json)) { Copy-Item configs/blender.example
 - `validate` 预检后，`step` 重新读取机位、解析授权场景并重检。orbit不可用skip_validate绕过，preview显式拒绝。位置和XYZ欧拉角回读逐分量容差1e−5。固定焦距在本地Blender执行器校验，原远程协议没有新增镜头字段。回读不明或渲染失败时停止，不重放动作。
 - VLM每轮只给一份双图观测。必要观察面明显不符时处理方向与幅度，已匹配时调用原 `goal_to_actions(max_actions=1)`。保留水平和垂直各0.02、大小 `max(0.01,0.08×目标高度)`。必要语义要求特征相符、有描述、有依据、非低置信且无环绕建议。方向不确定、反复反转、连续两次无进展、失去主体或反馈不足均停止。模型给出的证据可能错误，联合通过不保证真实三维机位正确。原生best仍按像素分，展示以实际终态为准。
 
-## 网页边界
+## 本地网页操作
 
-旧网页的Live入口在 `hk_agent/demo_service.py` 194–250行绑定远程场景、红色主体准入、SFTP预检和Basic路由。保持这一入口不变。后续如真实验收通过，可在服务层新增本地任务选项，只读已批准的场景清单，复用本地CLI执行器。界面展示策略、观察面、建议、实际动作和两类验收结果，首选复用现有事件流。不要把远程Live选择框直接指向本地数据。
+1. 启动本地模式后浏览器自动打开，终端显示实际地址。默认从127.0.0.1的7870～7879中选空闲端口，重复启动同一项目会提示使用已有窗口。可传 `-NoBrowser` 手动打开。历史模式无需常驻进程。
+2. 选择场景与预设目标，再选择策略和任务。切换场景或策略会清除上传和上次结果。汽车要求480×270、37mm，白陶要求512×512、44mm。自定义目标请上传10MB以内单张PNG或JPEG。系统核对格式、尺寸并去除元数据，使用者确认同场景、同主体、同镜头及观察面要求。系统无法单靠图像可靠证明来源或可达性。
+3. 点击开始会实际发送图片并计费。查看当前图、目标图、模型判断、构图误差、动作和逐轮表格。请求、渲染和动作分别计数。停止等待在途操作，不强制终止Blender。任务结束可下载结构化JSON，最终图只显示最后有效机位。重置不删除日志。关浏览器不会停任务，先停止并等任务结束，再在主控终端按Ctrl+C。
+4. 本地网页由hk_agent/local_web.py调用与CLI相同的运行函数，复用DemoJob及事件队列。模型请求、相机回执和结构化状态分别留在model_requests.jsonl、executions和native中，勿将原始资料公开。远程仍由原demo_service.py负责，只接受已验收的HK专用场景。

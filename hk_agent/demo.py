@@ -1,6 +1,7 @@
 """Standalone photography Demo; default Mock, Live requires explicit startup grants."""
 
 import argparse
+import json
 import os
 import uuid
 import hashlib
@@ -160,7 +161,7 @@ def create_app(controller=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--port', type=int, default=7860)
+    parser.add_argument('--port', type=int, default=json.loads((ROOT/'configs/web.json').read_text())['remote'][0])
     parser.add_argument('--managed-lifecycle', action='store_true', help='Local launcher lifecycle; requires an inherited control token')
     parser.add_argument('--allow-api', action='store_true')
     parser.add_argument('--allow-remote', action='store_true')

@@ -310,7 +310,7 @@ class CommercialModel:
                            seconds=round(time.monotonic()-started, 3), reason=reason, **details)
 
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as response:
+            with getattr(self, '_open_request', urllib.request.urlopen)(req, timeout=self.timeout) as response:
                 status = getattr(response, 'status', None)
                 data = json.load(response)
             choice = data['choices'][0]

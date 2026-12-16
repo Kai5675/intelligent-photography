@@ -2,9 +2,11 @@
 
 ## 先看结果
 
-下载或克隆 `codex/semantic-lite` 后，直接在浏览器打开 [history/index.html](../history/index.html)，或双击根目录的“启动摄影.cmd”选历史展示。默认打开白陶。页面只读，断网可用，无需安装Python、Blender或配置密钥。GitHub代码浏览页不能直接演示网页。
+下载或克隆 `semantic-lite` 后，直接在浏览器打开 [history/index.html](../history/index.html)，或双击根目录的“启动摄影.cmd”选历史展示。默认打开白陶。页面只读，断网可用，无需安装Python、Blender或配置密钥。GitHub代码浏览页不能直接演示网页。
 
-公开分支包含六组实测数据和白陶图片。汽车图片的再分发许可待确认，授权成员按[资源说明](semantic-lite.md)补入图片包后刷新即可，也可单独解压项目方提供的完整离线包history-full.zip。缺图时页面会提示，仍能看动作、判断和误差。先看“三方对照”，再点“查看逐轮记录”。可点缩略图切换、点大图查看原图。最后一张始终对应真实终点。
+[D7下载页](https://github.com/Kai5675/intelligent-photography/releases/tag/semantic-lite-d7) · [完整离线网页](https://github.com/Kai5675/intelligent-photography/releases/download/semantic-lite-d7/history-full.zip) · [本地场景包](https://github.com/Kai5675/intelligent-photography/releases/download/semantic-lite-d7/local-scenes.zip)
+
+克隆项目后六组实测数据和图片都能直接查看。无需额外的汽车图片包。需要本地摄影只下载local-scenes.zip并解压到项目根目录。只需演示时也可以单独解压history-full.zip。先看“三方对照”，再点“查看逐轮记录”。点击缩略图切换、点击大图查看原图。最后一张始终对应真实终点。
 
 ## 解决了什么问题
 
@@ -25,15 +27,27 @@ Semantic-Lite每次比较最新图和固定目标图，结合任务、当前机�
 
 汽车两次Semantic-Lite的高度和半径仍分别相差约0.720、0.411场景单位。停止要求取决于任务。仅构图时比较模型测量的水平、垂直中心差（各≤0.02）和高度占比差（≤目标高度占比的8%，下限0.01）。保持或匹配观察面还要通过模型的特征与语义检查。网页里网格投影、真实机位差和像素分是事后评价，不能替代视觉验收。三方任务输入、决策权限和预算不同，样本也少，不能据此排名。Coach仅作历史对照。
 
+## D7真实网页验收
+
+另一次A→B由新网页的开始按钮触发，使用发布场景及仓库参考图。用时90.8秒，3次发送、8477 Token、2次动作、3次渲染。下表单独记录本次结果，历史页仍保留之前六组实测。
+
+|画面|水平环绕动作|独立方位误差|像素分|程序判断|
+|---|---|---:|---:|---|
+|初始|无|100.855°|0.8730|车尾需要切换到车头|
+|第1轮|−90°|10.855°|0.9290|二维达标，模型仍认为偏侧|
+|第2轮|−20°|9.145°|0.9208|观察面与构图通过，SEMANTIC_TASK_SATISFIED|
+
+第二步越过了目标方向。实际方位误差略小，但车身宽度占比误差由1.32增至9.70个百分点，像素相似度也下降。最终高度差0.720，水平半径差0.411。此次验证了真实网页反馈与停止机制，不能据此宣称精确复现三维机位。没有重跑或调参。
+
 ## 运行和排错
 
 ```powershell
-git clone --branch codex/semantic-lite --single-branch https://github.com/Kai5675/intelligent-photography.git
+git clone --branch semantic-lite --single-branch https://github.com/Kai5675/intelligent-photography.git
 Set-Location intelligent-photography
 .\启动摄影.cmd -Mode history
 ```
 
-日常先按[本地说明](semantic-lite.md)安装依赖、准备资产和本机Blender路径。本地实时入口为CLI。下列命令只检查配置，去掉最后的检查参数并按提示确认才启动。Basic只做构图。汽车可用ab、ba。远程只开放原HK专用场景的Basic网页，先按[原Demo指南](team-setup.md)安装网页和SFTP依赖，配置workstation和可信主机身份。公网端口只在个人SSH配置中修改。原“启动Live演示.cmd”仍可用，网页默认Mock。远程检查不代表已连通。
+日常先按[本地说明](semantic-lite.md)安装依赖、准备资产和本机Blender路径。选择菜单2打开本地Gradio网页，在网页中切换策略、场景与任务。可使用预设或上传同场景的目标图，点击开始才真实渲染和调用模型。下列命令只检查配置，去掉最后的检查参数并按提示确认才启动。Basic只做构图。汽车可用ab、ba。远程只开放原HK专用场景的Basic网页，先按[原Demo指南](team-setup.md)安装网页和SFTP依赖，配置workstation和可信主机身份。公网端口只在个人SSH配置中修改。菜单3确认REMOTE后才连接，网页默认Mock。远程检查不代表已连通。
 
 ```powershell
 .\启动摄影.cmd -Mode local -Strategy semantic-lite -Case ab -Task match_view -CheckOnly
@@ -49,7 +63,7 @@ Set-Location intelligent-photography
 1. 场景负责人冻结场景版本、依赖、帧、引擎、分辨率和固定镜头。用已通过安全校验的动作生成目标，保存初始机位和清晰目标图。把目标位姿、网格投影和独立评分另存到评价目录，禁止输入Agent。
 2. 参照configs/local/tasks.json分开填写case_id、scene_id、subject_binding和visual_subject。前者映射内部任务与对象或集合，视觉名称用模型能看懂的外观描述。记录相机起点、图像尺寸和文件SHA256。display_sha256只用于逐像素核实的去元数据参考图。
 3. 在configs/local/data/manifest.csv注册唯一任务和场景版本，指向独立场景JSON。按场景单位实测活动边界、最大单步、障碍代理及安全余量。默认不填orbit，allowed_actions仅列已支持动作。确需环绕时单独复核anchor、锚点对象、主体朝向、世界+Z俯视逆时针为正的约定、角度上限和整条圆弧，再同时授权。不可复制汽车边界套用新场景。
-4. 目前只开放三组已审查任务。扩展scripts/semantic_worker.py的场景断言及scripts/semantic_lite.py和photography.ps1的案例、模式映射，不能靠改ID冒充已验收场景。先做离线映射、正反方向、碰撞和异常测试，再按批准预算实拍，核对每步新图和位姿。保持控制逻辑不变。
+4. 目前只开放三组已审查任务。扩展scripts/semantic_worker.py的场景断言及scripts/semantic_lite.py、hk_agent/local_web.py和photography.ps1的案例、模式映射，不能靠改ID冒充已验收场景。先做离线映射、正反方向、碰撞和异常测试，再按批准预算实拍，核对每步新图和位姿。保持控制逻辑不变。
 5. 加入历史页时，在scripts/export_history.py补充对应来源和字段映射，指定独立的 `--output` 目录，核对帧哈希、停止原因、成本与实际终点。现有导出器依赖原始档案，仅用于维护。展示索引为history/records.js，图片在history/images。新场景也要更新view.js中的镜头和引擎标签。缺失字段明确标记，确认图片授权、删除元数据并逐文件审查白名单后再发布。
 
 ## 建议下一轮验证顺序

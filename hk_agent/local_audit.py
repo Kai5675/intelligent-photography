@@ -12,9 +12,7 @@ import time
 import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
-from unittest.mock import patch
 
-from . import adapters
 from .adapters import CommercialModel
 
 
@@ -41,6 +39,7 @@ class Audit:
         self.directory = Path(directory)
         self.directory.mkdir(parents=True, exist_ok=False)
         self.context = {}
+        self.listener = None
         self.camera = None
         self.secrets = [os.environ.get(n, '') for n in ('DASHSCOPE_API_KEY',)]
 
@@ -54,6 +53,9 @@ class Audit:
     def event(self, event, **fields):
         with (self.directory / 'decision_trace.jsonl').open('a', encoding='utf-8') as f:
             f.write(self.clean({'event': event, **fields}) + '\n')
+
+        if self.listener:
+            self.listener(event, fields)
 
     def model(self, event, **fields):
         with (self.directory / 'model_requests.jsonl').open('a', encoding='utf-8') as f:
@@ -147,6 +149,8 @@ class HTTPGate:
                 raise AssertionError('Actual model image bytes differ from the frozen input.')
             image_rows.append({'path': name, 'sha256': digest, 'bytes': len(data)})
         self.budget.send(self.live)  # Counts failed and retried sends before dispatch.
+        if getattr(self.audit, 'listener', None):
+            self.audit.listener('web_send', {'request_number':self.budget.used['send_attempts']})
         self.audit.model('request', **context, transport='LIVE' if self.live else 'OFFLINE_FIXTURE',
             actual_prompt='\n'.join(prompts), actual_images=image_rows,
             model_configuration={k: v for k, v in payload.items() if k != 'messages'},
@@ -191,14 +195,13 @@ class HTTPGate:
 class RecordedCommercialModel(CommercialModel):
     def __init__(self, experiment_audit, gate, **kwargs):
         super().__init__(**kwargs)
-        self.experiment_audit, self.gate = experiment_audit, gate
+        self.experiment_audit = experiment_audit
+        self._open_request = gate.open
 
     def compare(self, current, target, subject):
         self.experiment_audit.context = {'request_id': f'basic-{self.used + 1}', 'phase': 'analysis',
             'attempt': 1, 'images': [str(current), str(target)]}
-        # Only this independent process/thread; the original compare builds every byte of its prompt/payload.
-        with patch.object(adapters.urllib.request, 'urlopen', self.gate.open):
-            result = super().compare(current, target, subject)
+        result = super().compare(current, target, subject)
         self.experiment_audit.model('parsed', request_id=self.experiment_audit.context['request_id'], result=result)
         return result
 

@@ -389,3 +389,17 @@ credentials.json
 !/configs/local/data/manifest.csv
 !/docs/team-handoff.md
 !/tests/test_local_delivery.py
+!/history/images/03b9e6a95ce262c1ef4f.png
+!/history/images/04ee7dfaaa9fbe00e35c.png
+!/history/images/1d245eee2f2ed6beb0b4.png
+!/history/images/1e2fe3aca26c52df150e.png
+!/history/images/23cd9304600049b62e0b.png
+!/history/images/2d3edeb83a7dcf6c9a5d.png
+!/history/images/5a95e8c11987e018e953.png
+!/history/images/9ee977cc1234fc7efc4c.png
+!/history/images/f3bbaa3efabeb7c7a6b0.png
+!/history/images/f67ba7c8e741a41daf04.png
+!/hk_agent/local_web.py
+!/tests/test_local_web.py
+!/scripts/model-env.ps1
+!/configs/web.json

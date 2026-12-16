@@ -14,6 +14,7 @@ import webbrowser
 from .adapters import ROOT
 from .demo_live import CameraLease
 
+WEB_FIRST, WEB_LAST = json.loads((ROOT/'configs/web.json').read_text())['remote']
 SCENE = 'D:/Virtual_flat/hk/tests/photo-20261124-24063744f9/scene.blend'
 PROJECT_ID = hashlib.sha256(str(ROOT.resolve()).lower().encode()).hexdigest()
 
@@ -131,7 +132,7 @@ class Launcher:
         self.event('[1/6] Local environment OK')
         local=self.system.listeners()
         for port,row in local.items():
-            if 7860<=port<=7869:
+            if WEB_FIRST<=port<=WEB_LAST:
                 status=self.demo_status(port)
                 if status and status.get('project_id')==PROJECT_ID and status.get('busy'):
                     raise RuntimeError('EXISTING_DEMO_BUSY; stop its task first')
@@ -169,13 +170,13 @@ class Launcher:
         self.state['camera_pose']=self.system.camera_check(self.run)
         self.event('[5/6] Camera read-only check PASS')
         local=self.system.listeners();chosen=None
-        for port in range(7860,7870):
+        for port in range(WEB_FIRST,WEB_LAST+1):
             row=local.get(port)
             if row:
                 status=self.demo_status(port)
                 if self.valid_demo(row,status):chosen=port;self.state['demo_reused']=True;break
             elif chosen is None:chosen=port
-        if chosen is None:raise RuntimeError('NO_FREE_DEMO_PORT_7860_7869')
+        if chosen is None:raise RuntimeError(f'NO_FREE_DEMO_PORT_{WEB_FIRST}_{WEB_LAST}')
         self.port=chosen
         if not self.state.get('demo_reused'):
             self.spawn('D',port=chosen,token=self.token)

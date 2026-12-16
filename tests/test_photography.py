@@ -33,13 +33,13 @@ class PhotographyMenuTests(unittest.TestCase):
         out = self.check('-Mode','local',env={'HK_PHOTO_ASSETS':str(ROOT/'tests'),'HK_BLENDER_EXE':str(ROOT/'README.md')},success=False)
         self.assertNotIn(b'REMOTE_ENTRY_ONLY',out)
 
-    @unittest.skipUnless(all((ROOT/'assets/local'/c/'target.png').is_file() for c in ('ab','ba','vase')),
+    @unittest.skipUnless(all((ROOT/'assets/local'/c/'scene.blend').is_file() for c in ('waterspeed','window_vase')),
                          'Optional local scene bundle required')
     def test_prepared_pairs(self):
         # -ResolveOnly checks the path without executing the file.
         env = {'HK_BLENDER_EXE':str(ROOT/'README.md')}
-        self.assertIn(b'ab semantic-lite match_view', self.check(answers='2\n1\n1\n1\n1\n',env=env))
-        self.assertIn(b'ba basic composition_only', self.check(answers='2\n1\n2\n2\n',env=env))
+        self.assertIn(b'ab semantic-lite match_view', self.check(answers='2\n',env=env))
+        self.assertIn(b'ba basic composition_only', self.check('-Mode','local','-Strategy','basic','-Case','ba',env=env))
         self.assertIn(b'vase semantic-lite keep_view', self.check('-Mode','local','-Case','vase',env=env))
         self.assertIn(b'ba semantic-lite composition_only',
                       self.check('-Mode','local','-Case','ba','-Task','composition_only',env=env))

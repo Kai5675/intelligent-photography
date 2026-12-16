@@ -1,15 +1,15 @@
 # 队友配置与复现指南
 
-目标：先在自己的Windows电脑运行Mock；获得服务器、模型和本次摄影任务权限后，再启动Live。无需Codex，也无需在本地安装Blender。本分支工具为LMH v3.3r2+orbit.1，远程仅开放Basic；Scripted关闭。
+本页介绍原Mock和远程Basic，两者无需本地Blender。统一入口为启动摄影.cmd。本地实时网页请看[本地指南](semantic-lite.md)，只看历史直接选择菜单1。本分支工具为LMH v3.3r2+orbit.1，远程仅开放Basic；Scripted关闭。
 
 ## 一、先运行Mock（不需要任何凭据）
 
 1. 安装64位Python 3.13和Git。打开PowerShell，`python --version`须为3.13。没有加入PATH时，用自己电脑Python3.13的可执行路径替代下文`python`，不必创建相同磁盘目录。
-2. 一键启动功能位于`codex/semantic-lite`分支，使用以下命令获取；全新系统重新安装依赖未在本轮验收。
+2. 一键启动功能位于`semantic-lite`分支，使用以下命令获取；全新系统重新安装依赖未在本轮验收。
 
 ```powershell
 $RepositoryUrl = 'https://github.com/Kai5675/intelligent-photography.git'
-git clone --branch codex/semantic-lite --single-branch $RepositoryUrl intelligent-photography
+git clone --branch semantic-lite --single-branch $RepositoryUrl intelligent-photography
 Set-Location intelligent-photography
 python -m venv .venv
 & '.venv/Scripts/python.exe' -m pip install -c constraints.txt -r requirements-demo.txt
@@ -102,10 +102,10 @@ notepad.exe $p
 完成前面的依赖、API、SSH及密码文件配置后，在仓库根目录运行：
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File './scripts/start-live-demo.ps1'
+.\启动摄影.cmd -Mode remote
 ```
 
-也可以双击`启动Live演示.cmd`。具体行为见[README统一启动说明](../README.md#live统一启动与关闭windows)：检查与复用服务，必要时调用下面的原脚本；C/D后台运行，A/B仍保留必要的人工认证。已有记录通过了网页D真实闭环，但不代表其他服务器或A首次创建已验收。启动后保持主控及A/B交互窗口，以下手动方式继续可用。
+输入REMOTE才会尝试连接。旧启动Live演示.cmd仅用于兼容。具体行为见[README统一启动说明](../README.md#live统一启动与关闭windows)：检查与复用服务，必要时调用下面的原脚本；C/D后台运行，A/B仍保留必要的人工认证。已有记录通过了网页D真实闭环，但不代表其他服务器或A首次创建已验收。启动后保持主控及A/B交互窗口，以下手动方式继续可用。
 
 本地项目路径由脚本自动计算；以下`D:/Virtual_flat/...`均为**现有服务器**的部署路径，不是队友电脑的路径要求。当前默认工程为`D:/Virtual_flat/hk/tests/photo-20261124-24063744f9/scene.blend`，需负责人确认仍然存在。可用`-SceneFile`指定同一HK场景的其他合规工程路径，但不能据此切换未验收场景。Blender安装位置、远端后端路径及源码哈希也属于现有部署约定；它们变化时应重新审查，不能为了启动直接绕过哈希。
 

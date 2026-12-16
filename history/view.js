@@ -66,7 +66,7 @@ function compare(){
 function route(id,i){
   location.hash=id+(i==null?'':'/'+i);
 }
-// Private image overlays are optional. Keep the measured values visible without broken photos.
+// Guard against an incomplete download. Keep the measured values visible without broken photos.
 page.addEventListener('error',ev=>{
   const img=ev.target;
   if(img.tagName!=='IMG'||!img.isConnected)return;
@@ -79,7 +79,7 @@ page.addEventListener('error',ev=>{
   if(!$('#asset-note')){
     const note=document.createElement('section');
     note.id='asset-note';
-    note.textContent='图片未加载。汽车图片需从团队授权包补入 history/images 后刷新。仍可查看逐轮决策和实测数据。';
+    note.textContent='图片未加载。请补齐项目中的 history/images 后刷新。仍可查看逐轮决策和实测数据。';
     page.prepend(note);
   }
 },true);

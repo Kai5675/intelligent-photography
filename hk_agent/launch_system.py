@@ -103,7 +103,8 @@ class WindowsSystem:
         return value
 
     def listeners(self):
-        rows=ps_json("ConvertTo-Json -Compress -InputObject @((Get-NetTCPConnection -State Listen | Where-Object {$_.LocalPort -in @(13855,9877) -or ($_.LocalPort -ge 7860 -and $_.LocalPort -le 7869)})|ForEach-Object {@{port=$_.LocalPort;address=$_.LocalAddress;pid=$_.OwningProcess}})")
+        from .launch import WEB_FIRST as first, WEB_LAST as last
+        rows=ps_json("ConvertTo-Json -Compress -InputObject @((Get-NetTCPConnection -State Listen | Where-Object {$_.LocalPort -in @(13855,9877) -or ($_.LocalPort -ge %d -and $_.LocalPort -le %d)})|ForEach-Object {@{port=$_.LocalPort;address=$_.LocalAddress;pid=$_.OwningProcess}})" % (first,last))
         if isinstance(rows,dict):rows=[rows]
         grouped={}
         for row in rows or []:

@@ -22,6 +22,7 @@ LIVE_NOTICE = 'Live真实摄影 · VLM分析＋Blender新渲染＋SFTP自动下�
 DEFINITION = json.loads((ROOT/'configs/demo.json').read_text(encoding='utf-8'))
 PRESETS = DEFINITION['presets']
 REASONS = {
+    'SEMANTIC_TASK_SATISFIED': '本次要求的观察面及构图条件已满足。',
     'BASIC_COMPOSITION_SATISFIED': '所选构图指标已进入本任务容差；不等于严格摄影质量达标。',
     'MAX_ITERATIONS': '已达到动作上限，尚不能据此认定构图达标。',
     'NO_IMPROVEMENT': '连续多轮像素相似度未改善，已停止调整。',
@@ -440,6 +441,29 @@ def consume(view, job):
             view['metrics'] += '　 ·　 **大小相对误差** '+(f'{relative:.2%}' if relative is not None else '不定义（目标高度为0）')
         if not current.get('valid') and state.get('status') == 'STOPPED':
             view['metrics'] = '当前图像与评分无效；历史记录与历史最优仅作留档，不能当作当前观测。'
+        if state.get('backend') == 'local':
+            event = update['event']
+            if event == 'observation':
+                view['analysis'] = '正在等待本轮模型反馈。'
+            elif event == 'analysis':
+                from html import escape
+                a = update['fields']['analysis']
+                labels = {'matched':'相符', 'mismatched':'不同', 'uncertain':'不确定'}
+                view['analysis'] += '\n\n**观察面**　' + escape(str(a['current'].get('view_angle','未报告'))) + ' → ' + escape(str(a['target'].get('view_angle','未报告')))
+                if 'view_match' in a:
+                    view['analysis'] += '　·　' + labels.get(str(a['view_match']), '待核验')
+                    view['analysis'] += '\n\n' + escape(str(a.get('evidence',''))) + '　' + escape(str(a.get('effect','')))
+                else:
+                    view['analysis'] += '　·　Basic只验收二维构图'
+                view['notes'].append(f"**第{state['iterations']}轮模型判断** · " + view['analysis'].split('**观察面**')[-1])
+            elif event == 'decision':
+                row = update['fields']['decision']
+                view['notes'].append("**验收** · 观察面" + ('不要求' if not row['view_required'] else '通过' if row['view_ok'] else '未通过')
+                    + '　·　二维构图' + ('通过' if row['framed'] else '未通过'))
+                if row['proposed_degrees']:
+                    view['notes'].append(f"模型建议 orbit {row['proposed_degrees']:+g}°，等待动作校验。")
+            elif event == 'local_progress':
+                view['notes'].append(update['fields']['note'])
         view['status'] = ('已停止 · '+state.get('stop_reason', '') if state['status']=='STOPPED' else '摄影中')+' · '+scope
         if state['status'] == 'STOPPED':
             reason = state['stop_reason']

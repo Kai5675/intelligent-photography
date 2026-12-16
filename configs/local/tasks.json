@@ -59,7 +59,8 @@
     "subject_binding": {
       "collection": "01 Vehicle • photo-guided mesh"
     },
-    "display_sha256": "2e3c17cf8f0b24b8474c43b6f225b0cd96de35bd856f3b11e1bc0625a0df6c22"
+    "display_sha256": "2e3c17cf8f0b24b8474c43b6f225b0cd96de35bd856f3b11e1bc0625a0df6c22",
+    "release_scene_sha256": "cb4d00a9f613a40fee1ecab7afa762b5f582a0ec5be9fe39add192f7c1be7818"
   },
   "ba": {
     "case_id": "ba",
@@ -121,7 +122,8 @@
     "subject_binding": {
       "collection": "01 Vehicle • photo-guided mesh"
     },
-    "display_sha256": "ed7dc41b2872ae865bb0bc381fc9e0b2a802ba9eaf9457e33bfc0c9a145702a4"
+    "display_sha256": "ed7dc41b2872ae865bb0bc381fc9e0b2a802ba9eaf9457e33bfc0c9a145702a4",
+    "release_scene_sha256": "cb4d00a9f613a40fee1ecab7afa762b5f582a0ec5be9fe39add192f7c1be7818"
   },
   "vase": {
     "case_id": "vase",
@@ -182,6 +184,7 @@
     "subject_binding": {
       "object": "Vessel"
     },
-    "display_sha256": "8cbdb643c18bfa2d2cdcaf31636a874f9d434ab16784529c1ea11fc504649e2e"
+    "display_sha256": "8cbdb643c18bfa2d2cdcaf31636a874f9d434ab16784529c1ea11fc504649e2e",
+    "release_scene_sha256": "80e94a521321222983022d810fea9ed518ac0d78366e65fc8d39e0dabe318752"
   }
 }

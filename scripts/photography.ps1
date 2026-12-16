@@ -3,7 +3,7 @@
     [ValidateSet('basic','semantic-lite')][string]$Strategy,
     [ValidateSet('ab','ba','vase')][string]$Case,
     [ValidateSet('composition_only','keep_view','match_view')][string]$Task,
-    [switch]$CheckOnly
+    [string]$SceneFile, [switch]$NoBrowser, [switch]$CheckOnly
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -17,20 +17,21 @@ function Select-PhotoOption($title, $options) {
 }
 $interactive = -not $Mode
 if ($interactive) {
-    $n = Select-PhotoOption 'HK 智能摄影' @('历史实验展示（离线）','实时摄影')
-    if ($n -eq 0) { $Mode = 'history' }
-    else {
-        $n = Select-PhotoOption '执行后端' @('Local 本地 Blender','Remote 远程工作站（仅 Basic）')
-        $Mode = @('local','remote')[$n]
-    }
+    $n = Select-PhotoOption 'HK 智能摄影' @('历史实验展示（离线网页）','本地实时摄影（Blender 网页）','远程实时摄影（仅 Basic 网页）')
+    $Mode = @('history','local','remote')[$n]
 }
+if ($SceneFile -and $Mode -ne 'remote') { throw 'SceneFile 仅适用于原远程模式。' }
 if ($Mode -eq 'history') {
     if ($Strategy -or $Task -or $Case) { throw '历史展示直接在网页中选择实验。' }
     $page = Join-Path $root 'history/index.html'
     foreach ($file in 'index.html','style.css','view.js','records.js','images') {
         if (-not (Test-Path -LiteralPath (Join-Path $root "history/$file"))) { throw "历史展示缺少 $file" }
     }
-    if ($CheckOnly) { Write-Host "HISTORY_READY $page"; return }
+    $index = Get-Content -LiteralPath (Join-Path $root 'history/records.js') -Raw -Encoding UTF8
+    foreach ($match in [regex]::Matches($index,'images/[a-f0-9]{20}\.png')) {
+        if (!(Test-Path -LiteralPath (Join-Path $root "history/$($match.Value)") -PathType Leaf)) { throw '缺少历史图片，请重新获取完整 history 目录。' }
+    }
+    if ($CheckOnly -or $NoBrowser) { Write-Host "HISTORY_READY $page"; return }
     Invoke-Item -LiteralPath $page
     return
 }
@@ -46,19 +47,8 @@ if ($Mode -eq 'remote') {
     Write-Host 'Remote / Basic / 构图调整。只开放原 HK 专用场景，Semantic-Lite 未远程验收。'
     if ($CheckOnly) { Write-Host "REMOTE_ENTRY_ONLY $entry"; return }
     if ((Read-Host '将通过 workstation 连接工作站并按需启动服务。输入 REMOTE 继续') -cne 'REMOTE') { return }
-    & $entry
+    & $entry -SceneFile $SceneFile -NoBrowser:$NoBrowser
     exit $LASTEXITCODE
-}
-if ($interactive) {
-    $n = Select-PhotoOption '决策策略' @('Semantic-Lite','Basic')
-    $Strategy = @('semantic-lite','basic')[$n]
-    $n = Select-PhotoOption '场景与参考图' @('Waterspeed A → B','Waterspeed B → A','白陶静物')
-    $Case = @('ab','ba','vase')[$n]
-    if ($Strategy -eq 'semantic-lite') {
-        $view = if ($Case -eq 'vase') { '保持观察面' } else { '匹配观察面' }
-        $n = Select-PhotoOption '摄影任务' @($view,'仅调整二维构图')
-        if ($n -eq 1) { $Task='composition_only' }
-    }
 }
 if (-not $Case) { $Case='ab' }
 if (-not $Strategy) { $Strategy='semantic-lite' }
@@ -75,14 +65,14 @@ try {
     Write-Host "Blender  $env:HK_BLENDER_EXE"
     $arguments = @('-B','-X','utf8',(Join-Path $PSScriptRoot 'semantic_lite.py'),'--strategy',$Strategy.ToLowerInvariant(),'--case',$Case.ToLowerInvariant(),'--mode',$Task.ToLowerInvariant())
     & $python @arguments --inspect
-    if ($LASTEXITCODE -ne 0) { throw '本地任务检查未通过。' }
+    if ($LASTEXITCODE -ne 0) { throw '请检查任务组合、requirements-demo.txt依赖及 local-scenes.zip，解压到仓库根目录。详见 docs/semantic-lite.md。' }
+    & $python -B -c "import importlib.util,sys;sys.exit(0 if importlib.util.find_spec('gradio') else 1)"
+    if ($LASTEXITCODE -ne 0) { throw '请先安装 requirements-demo.txt 网页依赖。' }
     if ($CheckOnly) { return }
-    if ((Read-Host '将产生本地渲染和 Qwen4-Max 费用。输入 LIVE 执行一次') -cne 'LIVE') { return }
-    if (-not $env:DASHSCOPE_API_KEY -and (Test-Path -LiteralPath (Join-Path $root '.env'))) {
-        & (Join-Path $PSScriptRoot 'load-env.ps1')
-    }
-    & $python @arguments --local
-    if ($interactive) { [void](Read-Host '回车关闭窗口') }
+    & (Join-Path $PSScriptRoot 'model-env.ps1')
+    $webArgs = @('-u','-B','-X','utf8','-m','hk_agent.local_web','--strategy',$Strategy.ToLowerInvariant(),'--case',$Case.ToLowerInvariant(),'--mode',$Task.ToLowerInvariant())
+    if ($NoBrowser) { $webArgs += '--no-browser' }
+    & $python @webArgs
     exit $LASTEXITCODE
 } finally {
     $env:HK_LOCAL_PROJECT = $oldArchive
