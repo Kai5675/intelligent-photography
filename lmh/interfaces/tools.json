@@ -79,6 +79,7 @@
       "truck": "move left / right",
       "dolly": "move forward / backward",
       "pedestal": "move up / down",
+      "orbit": "Horizontal orbit in degrees. CCW positive from +Z, trusted scene.orbit anchor, max_degrees <=120, protected arc. Step only, no preview.",
       "pan": "rotate horizontally",
       "tilt": "rotate up / down"
     },

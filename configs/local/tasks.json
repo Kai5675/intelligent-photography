@@ -1,0 +1,187 @@
+{
+  "ab": {
+    "case_id": "ab",
+    "visual_subject": "the entire blue convertible car",
+    "initial_camera": {
+      "matrix_world": [
+        [
+          -0.6233144998550415,
+          0.1240752637386322,
+          -0.7720650434494019,
+          -7.347446918487549
+        ],
+        [
+          -0.781971275806427,
+          -0.09890121221542358,
+          0.6154181361198425,
+          5.536698341369629
+        ],
+        [
+          0.0,
+          0.9873316884040833,
+          0.1586698442697525,
+          3.140000104904175
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "lens_mm": 37.0,
+      "pose": {
+        "location": [
+          -7.347446918487549,
+          5.536698341369629,
+          3.140000104904175
+        ],
+        "rotation": [
+          1.4114530086517334,
+          -0.0,
+          -2.2437705993652344
+        ]
+      }
+    },
+    "size": [
+      480,
+      270
+    ],
+    "scene_sha256": "1f9c9eb1e23587e70ee0df10acf06f4e18d6b6a53df6c3ddf263eed0c56c5aa8",
+    "target_sha256": "1d245eee2f2ed6beb0b453c87291fd73223f03ed0161646fea3a8851346e799b",
+    "scene_id": "waterspeed",
+    "allowed_actions": [
+      "pan",
+      "tilt",
+      "dolly",
+      "orbit"
+    ],
+    "subject_binding": {
+      "collection": "01 Vehicle • photo-guided mesh"
+    },
+    "display_sha256": "2e3c17cf8f0b24b8474c43b6f225b0cd96de35bd856f3b11e1bc0625a0df6c22"
+  },
+  "ba": {
+    "case_id": "ba",
+    "visual_subject": "the entire blue convertible car",
+    "initial_camera": {
+      "pose": {
+        "location": [
+          6.823341369628906,
+          5.52543306350708,
+          2.4200000762939453
+        ],
+        "rotation": [
+          1.4830958232742344,
+          -3.725290742551124e-09,
+          2.2791567762229077
+        ]
+      },
+      "matrix_world": [
+        [
+          -0.6505895256996155,
+          -0.06651700288057327,
+          0.756510853767395,
+          6.823341369628906
+        ],
+        [
+          0.7594295740127563,
+          -0.056983914226293564,
+          0.6480891704559326,
+          5.52543306350708
+        ],
+        [
+          3.725290742551124e-09,
+          0.9961566925048828,
+          0.0875881165266037,
+          2.4200000762939453
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "lens_mm": 37.0
+    },
+    "size": [
+      480,
+      270
+    ],
+    "scene_sha256": "1f9c9eb1e23587e70ee0df10acf06f4e18d6b6a53df6c3ddf263eed0c56c5aa8",
+    "target_sha256": "f3bbaa3efabeb7c7a6b076aae0ba8c238d30bdf690f29316d13c508695395363",
+    "scene_id": "waterspeed",
+    "allowed_actions": [
+      "pan",
+      "tilt",
+      "dolly",
+      "orbit"
+    ],
+    "subject_binding": {
+      "collection": "01 Vehicle • photo-guided mesh"
+    },
+    "display_sha256": "ed7dc41b2872ae865bb0bc381fc9e0b2a802ba9eaf9457e33bfc0c9a145702a4"
+  },
+  "vase": {
+    "case_id": "vase",
+    "visual_subject": "the entire ceramic vase",
+    "initial_camera": {
+      "matrix_world": [
+        [
+          0.98713618516922,
+          0.023079851642251015,
+          -0.15820655226707458,
+          0.0
+        ],
+        [
+          -0.15988117456436157,
+          0.14249928295612335,
+          -0.9767968058586121,
+          -4.360000133514404
+        ],
+        [
+          -4.2082333173709685e-09,
+          0.9895257949829102,
+          0.14435623586177826,
+          1.6100000143051147
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "lens_mm": 44.0,
+      "pose": {
+        "location": [
+          0.0,
+          -4.360000133514404,
+          1.6100000143051147
+        ],
+        "rotation": [
+          1.4259339570999146,
+          4.208233761460178e-09,
+          -0.16057029366493225
+        ]
+      }
+    },
+    "size": [
+      512,
+      512
+    ],
+    "scene_sha256": "9eb6382eafab26320b6eaa03cafe9b7a25d90cc1bb8cd463a8cbc6f738c0b699",
+    "target_sha256": "f1fe71e56972a0524851a4ac485e783cff6d52779b28b5bfa7b67b9175fe0972",
+    "scene_id": "window_vase",
+    "allowed_actions": [
+      "pan",
+      "tilt",
+      "dolly"
+    ],
+    "subject_binding": {
+      "object": "Vessel"
+    },
+    "display_sha256": "8cbdb643c18bfa2d2cdcaf31636a874f9d434ab16784529c1ea11fc504649e2e"
+  }
+}

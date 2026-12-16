@@ -10,7 +10,7 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
-TEXT = {'.py','.ps1','.md','.txt','.json','.jsonl','.csv','.toml','.yaml','.yml','.example','.gitignore'}
+TEXT = {'.js','.css','.html','.cmd','.py','.ps1','.md','.txt','.json','.jsonl','.csv','.toml','.yaml','.yml','.example','.gitignore'}
 PATTERNS = {
     'api_key_shape': re.compile(r'(?<![A-Za-z0-9])sk-[A-Za-z0-9_.-]{24,}'),
     'github_token_shape': re.compile(r'(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})'),

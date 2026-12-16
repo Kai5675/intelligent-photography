@@ -1,15 +1,15 @@
 # 队友配置与复现指南
 
-目标：先在自己的Windows电脑运行Mock；获得服务器、模型和本次摄影任务权限后，再启动Live。无需Codex，也无需在本地安装Blender。正式工具为LMH v3.3r2；Scripted关闭。
+目标：先在自己的Windows电脑运行Mock；获得服务器、模型和本次摄影任务权限后，再启动Live。无需Codex，也无需在本地安装Blender。本分支工具为LMH v3.3r2+orbit.1，远程仅开放Basic；Scripted关闭。
 
 ## 一、先运行Mock（不需要任何凭据）
 
 1. 安装64位Python 3.13和Git。打开PowerShell，`python --version`须为3.13。没有加入PATH时，用自己电脑Python3.13的可执行路径替代下文`python`，不必创建相同磁盘目录。
-2. 一键启动功能位于`feat/live-demo-launcher`分支，使用以下命令获取；全新系统重新安装依赖未在本轮验收。
+2. 一键启动功能位于`codex/semantic-lite`分支，使用以下命令获取；全新系统重新安装依赖未在本轮验收。
 
 ```powershell
 $RepositoryUrl = 'https://github.com/Kai5675/intelligent-photography.git'
-git clone --branch feat/live-demo-launcher --single-branch $RepositoryUrl intelligent-photography
+git clone --branch codex/semantic-lite --single-branch $RepositoryUrl intelligent-photography
 Set-Location intelligent-photography
 python -m venv .venv
 & '.venv/Scripts/python.exe' -m pip install -c constraints.txt -r requirements-demo.txt

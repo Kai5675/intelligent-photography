@@ -1,0 +1,4 @@
+case_id,scene,scene_version,scene_config,availability
+ab,waterspeed,stage2-local-1,../ab.json,available
+ba,waterspeed,stage2-local-1,../ba.json,available
+vase,window_vase,1,../vase.json,available

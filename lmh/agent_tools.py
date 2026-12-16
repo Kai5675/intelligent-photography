@@ -263,7 +263,7 @@ def predict(current, target, task=""):
 # ② validate：动作校验（纯本地）
 # ============================================================
 MOTION_UNITS = {"truck": "scene_unit", "dolly": "scene_unit", "pedestal": "scene_unit",
-                "pan": "degree", "tilt": "degree"}
+                "pan": "degree", "tilt": "degree", "orbit": "degree"}
 VALID_UNITS = {"scene_unit", "degree"}
 DEFAULT_MAX_STEP = {"scene_unit": 2.0, "degree": 15.0}
 
@@ -407,6 +407,62 @@ def _load_scene(case_id):
     return _resolve_scene(case_id)[0]
 
 
+def _orbit(pose, action, scene):
+    """Coach's world-Z rotation and track(-Z,Y), expressed in Blender XYZ radians.
+
+    Cover each subarc with the chord plus its sagitta. This protects even
+    obstacles between samples, including at large radius. The camera is a point.
+    """
+    def vector(raw, n=3):
+        if not isinstance(raw, (list, tuple)) or len(raw) != n:
+            raise ToolError("orbit: invalid vector")
+        return [_strict_number(x, "orbit coordinate") for x in raw]
+
+    if set(action) != {"name", "unit", "value"} or action["unit"] != "degree":
+        raise ToolError("orbit: expected name, value, unit=degree only")
+    cfg = scene["orbit"]
+    limit = _strict_number(cfg["max_degrees"], "max_degrees")
+    degrees = _strict_number(action["value"], "orbit")
+    if not .1 <= abs(degrees) <= limit <= 120:
+        raise ToolError("orbit: require 0.1 <= magnitude <= configured limit <= 120")
+    if not isinstance(cfg.get("anchor_id"), str) or not cfg["anchor_id"].strip():
+        raise ToolError("orbit: missing trusted anchor binding")
+    ax, ay, az = vector(scene["anchor"])
+    x, y, z = vector(pose["location"])
+    vector(pose["rotation"])
+    dx, dy = x-ax, y-ay
+    r = math.hypot(dx, dy)
+    if r <= 1e-6 or not math.isfinite(r) or not math.isfinite(z-az):
+        raise ToolError("orbit: degenerate radius or position")
+    bounds = [vector(scene["activity_bounds"][k], 2) for k in "xyz"]
+    if not isinstance(scene["obstacles"], list) or not scene["obstacles"]:
+        raise ToolError("orbit: missing obstacle proxies")
+    theta = math.radians(degrees)
+    segments = math.ceil(abs(degrees))
+    pad = 2*r*math.sin(theta/(4*segments))**2 + 1e-8
+    boxes = []
+    for ob in scene["obstacles"]:
+        center, half = vector(ob["center"]), vector(ob["half_size"])
+        if min(half) < 0:
+            raise ToolError("orbit: negative obstacle extent")
+        boxes.append((center, [half[0]+pad, half[1]+pad, half[2]], ob.get("name")))
+    previous = [x, y, z]
+    for i in range(segments+1):
+        t = theta*i/segments
+        u = dx*math.cos(t) - dy*math.sin(t)
+        v = dx*math.sin(t) + dy*math.cos(t)
+        point = [ax+u, ay+v, z]
+        for p, (lo, hi), margin in zip(point, bounds, (pad, pad, 0)):
+            if not lo+margin <= p <= hi-margin:
+                raise ToolError("orbit: arc outside activity bounds")
+        if i:
+            for center, half, name in boxes:
+                if _seg_hits_box(previous, point, center, half):
+                    raise ToolError("orbit: arc intersects %s" % name)
+        previous = point
+    return point, [math.atan2(r, z-az), 0., math.atan2(u, -v)]
+
+
 def validate(base_id, action, scene=None, current_pose=None):
     """合法返回 {"ok":True,"reason":""}，非法返回 {"ok":False,"reason":"原因"}。
 
@@ -424,19 +480,19 @@ def validate(base_id, action, scene=None, current_pose=None):
     name = action.get("name")
     if name == "stop":
         return no("stop 是外层终止信号，只用于结束本轮，不是相机动作；不要传进 validate/step/preview")
-    if name not in MOTION_UNITS:
+    if not isinstance(name, str) or name not in MOTION_UNITS:
         return no("未知动作名 %r，只允许 %s, stop" % (name, ", ".join(sorted(MOTION_UNITS))))
     if "value" not in action:
         return no("动作 %s 缺 value" % name)
     try:
         v = _strict_number(action["value"], "value")
-    except ToolError as e:
+    except (ToolError, OverflowError) as e:
         return no(str(e))
     if "unit" not in action:
         return no("动作 %s 缺 unit；必须显式给 %s（A 2026-12-02 决定：不再按动作名兜底）"
                   % (name, MOTION_UNITS[name]))
     unit = action["unit"]
-    if unit not in VALID_UNITS:
+    if not isinstance(unit, str) or unit not in VALID_UNITS:
         return no("未知单位 %r" % unit)
     if unit != MOTION_UNITS[name]:
         return no("动作 %s 的单位应是 %s" % (name, MOTION_UNITS[name]))
@@ -451,6 +507,12 @@ def validate(base_id, action, scene=None, current_pose=None):
         if missing:
             return no("场景配置缺 %s，拒绝跳过边界/碰撞校验（无碰撞也要显式给空数组）"
                       % " / ".join(missing))
+    if name == "orbit":
+        try:
+            _orbit(current_pose if current_pose is not None else scene["start_pose"], action, scene)
+        except (ToolError, ValueError, KeyError, TypeError, AttributeError, OverflowError) as e:
+            return no("orbit rejected: %s" % e)
+        return {"ok": True, "reason": ""}
     limit = scene.get("max_step", DEFAULT_MAX_STEP).get(unit, DEFAULT_MAX_STEP[unit])
     if abs(v) > limit:
         return no("单步幅度 %s %s 超限（最大 %s）" % (v, unit, limit))
@@ -661,7 +723,7 @@ def _matrix_to_euler(M):
     return [rx, ry, rz]
 
 
-def apply_action(pose, action):
+def apply_action(pose, action, scene=None):
     """按摄影语义算新位姿。角度若以 degree 传入自动转弧度。
 
     坐标约定（与 A 对齐，写进 scene.json 的 axis_convention）：
@@ -671,6 +733,10 @@ def apply_action(pose, action):
       pan      绕世界 +Z 摇镜（保持水平）——正值相机左转、画面内容右移
       tilt     绕相机局部 +X 俯仰——跟着相机朝向转
     """
+    if action.get("name") == "orbit":
+        if scene is None:
+            raise ToolError("orbit requires scene configuration")
+        return _orbit(pose, action, scene)
     loc, rot = list(pose["location"]), list(pose["rotation"])
     unit = action.get("unit")
     if unit not in VALID_UNITS:
@@ -713,13 +779,19 @@ def step(action, base_id="default", skip_validate=False, run_id=None,
     if isinstance(action, dict) and action.get("name") == "stop":
         raise ToolError("stop 是外层终止信号，不要传进 step；本轮结束时调用方直接停止即可")
     before = get_camera_pose()
-    if not skip_validate:
-        v = validate(base_id, action, current_pose=before)
+    orbit = isinstance(action, dict) and action.get("name") == "orbit"
+    scene = _load_scene(base_id) if orbit else None
+    if orbit or not skip_validate:
+        v = validate(base_id, action, scene=scene, current_pose=before)
         if not v.get("ok"):
             raise ToolError("动作未通过校验: %s" % v["reason"])
-    loc, rot = apply_action(before, action)
+    loc, rot = apply_action(before, action, scene)
     _set_pose({"location": loc, "rotation": rot})
     real = get_camera_pose()
+    if orbit and not all(len(real[k]) == 3 and all(abs(a-b) <= 1e-5
+                         for a, b in zip(real[k], expected))
+                         for k, expected in (("location", loc), ("rotation", rot))):
+        raise ToolError("orbit: pose readback mismatch after motion")
     frame, name = _render_frame("step", run_id, None, filename, output_dir)
     return {"frame": frame, "frame_name": name, "pose": real,
             "case_id": base_id, "run_id": run_id or _ACTIVE_RUN_ID}
@@ -734,6 +806,8 @@ def preview(base_id, action, target=None, skip_validate=False, run_id=None,
     """
     if isinstance(action, dict) and action.get("name") == "stop":
         return {"ok": False, "reason": "stop 是外层终止信号，不要传进 preview"}
+    if isinstance(action, dict) and action.get("name") == "orbit":
+        return {"ok": False, "reason": "orbit requires an audited step, preview unavailable"}
     baseline = get_camera_pose()
     if not skip_validate:
         v = validate(base_id, action, current_pose=baseline)

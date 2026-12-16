@@ -2,9 +2,7 @@ param([string]$SceneFile='', [switch]$NoBrowser)
 $ErrorActionPreference = 'Stop'
 $project = Split-Path $PSScriptRoot -Parent
 Set-Location -LiteralPath $project
-$python = Join-Path $project '.venv-demo/Scripts/python.exe'
-if (-not (Test-Path -LiteralPath $python)) { $python = Join-Path $project '.venv/Scripts/python.exe' }
-if (-not (Test-Path -LiteralPath $python)) { throw 'Project Python missing. See docs/team-setup.md: create .venv and install Demo/SFTP requirements.' }
+$python = & (Join-Path $PSScriptRoot 'project-python.ps1')
 if (-not $env:DASHSCOPE_API_KEY -and (Test-Path -LiteralPath (Join-Path $project '.env'))) {
     & (Join-Path $PSScriptRoot 'load-env.ps1')
 }

@@ -1,0 +1,18 @@
+{
+  "version": "3.3r2+orbit.1",
+  "base_commit": "48fcd3c844943a628a79c3246333c343b637e0e6",
+  "changes": {
+    "agent_tools.py": {
+      "base": "6fdd901854e9bfd704fc494c672fc99b57edc6c50cc03202b5b627bfd6954a82",
+      "sha256": "01a7adaa89c305e06854e5736e1cb3d431b66aca34126a9636ca4ddf1b8b1330"
+    },
+    "interfaces/tools.json": {
+      "base": "1eae4b5eb83a848df67a5a24a86bfbc955484c5fdcd2adb7d8897614bd7e0566",
+      "sha256": "7c478ba159b992ac1e55c80189258393016003a5db3798386596b57fc8f3b79b"
+    },
+    "interfaces/tools.zh.json": {
+      "base": "1e9040e8868040cbbdb86e1f7aabef895a8ae9fe0ae20918d9763258b123dce8",
+      "sha256": "8c13c396990fd46fdaed3ca555cb7d88f04d619d94eabc438cdab51ca63e6b4e"
+    }
+  }
+}

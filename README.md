@@ -1,10 +1,22 @@
 # 智能摄影Agent
 
-面向虚拟场景的Basic摄影Demo：比较当前图片和目标图片，分析同一主体的位置与大小，生成摄影动作，执行后读取新图，再决定继续调整或停止。可独立运行，不依赖Codex。
+面向虚拟场景的智能摄影项目。比较当前图片和目标图片，分析同一主体的位置与大小，生成摄影动作，执行后读取新图，再决定继续调整或停止。可独立运行，不依赖Codex。
 
-**当前版本：LMH v3.3r2。**已完成真实VLM＋Blender的CLI闭环、自动SFTP下载、Gradio Mock/Live集成及统一启动/安全停止。网页Live的D任务已实测完成：3次自主动作、4次API请求、4张新渲染，按构图满足条件停止；A任务也有1次API、0动作的完成记录。受管启动记录确认本次创建的本地服务正常关闭。这些是HK场景的工程验收，不代表所有构图任务、严格摄影质量或远端A首次自动创建均已验收。当前HK226项离线测试、LMH146项自测通过。Scripted暂缓。
+**原Basic交付基线为LMH v3.3r2。**已完成真实VLM＋Blender的CLI闭环、自动SFTP下载、Gradio Mock/Live集成及统一启动/安全停止。网页Live的D任务已实测完成：3次自主动作、4次API请求、4张新渲染，按构图满足条件停止；A任务也有1次API、0动作的完成记录。受管启动记录确认本次创建的本地服务正常关闭。这些是HK场景的工程验收，不代表所有构图任务、严格摄影质量或远端A首次自动创建均已验收。基线HK226项离线测试、LMH146项自测通过。Scripted暂缓。
 
-**优先阅读：[队友配置指南](docs/team-setup.md)**，包含从零启动Mock、API/SSH/SFTP配置和真实摄影启动顺序。
+**[团队交接与实验结论](docs/team-handoff.md)** · [本地资产与运行](docs/semantic-lite.md) · [原Basic网页配置](docs/team-setup.md)，包含从零启动Mock、API/SSH/SFTP配置和真实摄影启动顺序。
+
+## 统一入口（Windows）
+
+双击[启动摄影.cmd](启动摄影.cmd)。先选历史展示或实时摄影，再按需选后端、策略、场景和任务。回车取消。原有Basic网页和实验CLI继续保留。
+
+|用途|入口及条件|
+|---|---|
+|浏览历史实验|菜单第1项，或直接打开[离线网页](history/index.html)。含六组记录和三方对照，汽车图片需另装团队包，不需要Python、凭据或Blender。|
+|本地实时摄影|菜单第2项 → Local。使用本地Blender与Qwen4-Max，可选Basic或Semantic-Lite。需配置本机Blender并安装场景包，确认LIVE后才计费。|
+|远程实时摄影|菜单第2项 → Remote。输入REMOTE后调用原一键启动器，仅支持HK专用场景和Basic。网页初始为Mock，须在网页中手动开始Live。|
+
+本分支LMH版本为3.3r2+orbit.1。远程Semantic-Lite和orbit尚未验收，不在远程入口开放。配置、离线检查命令和已支持的任务见[本地与远程入口说明](docs/semantic-lite.md)。
 
 ## Live统一启动与关闭（Windows）
 
@@ -36,11 +48,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File './scripts/stop-live-dem
 
 要求Windows 10/11、64位Python 3.13和Git。当前验证环境是Python 3.13.0；其他Python版本尚未验收。无需服务器、API Key、SSH密码或本地Blender。
 
-公开仓库：[Kai5675/intelligent-photography](https://github.com/Kai5675/intelligent-photography)。一键启动功能位于`feat/live-demo-launcher`分支，以下命令直接获取该分支。没有服务器权限也能独立使用Mock。
+公开仓库：[Kai5675/intelligent-photography](https://github.com/Kai5675/intelligent-photography)。一键启动功能位于`codex/semantic-lite`分支，以下命令直接获取该分支。没有服务器权限也能独立使用Mock。
 
 ```powershell
 $RepositoryUrl = 'https://github.com/Kai5675/intelligent-photography.git'
-git clone --branch feat/live-demo-launcher --single-branch $RepositoryUrl intelligent-photography
+git clone --branch codex/semantic-lite --single-branch $RepositoryUrl intelligent-photography
 Set-Location intelligent-photography
 python --version  # 须为3.13；否则先选择自己电脑上的Python3.13
 python -m venv .venv
@@ -71,7 +83,7 @@ SSH公网端口来自个人电脑`workstation`别名，与上述内部端口不�
 |---|---|
 | hk_agent/ | Agent、模型/执行适配、SFTP、CLI与Gradio入口 |
 | configs/ | Mock/Live任务、HK场景映射及SSH配置示例 |
-| lmh/ | 正式v3.3r2、Schema、必要场景/固定数据、版本清单；原源码不改 |
+| lmh/ | v3.3r2+orbit.1、Schema、必要场景/固定数据、版本清单 |
 | scripts/ | 原有启动/审查脚本、必要回归工具、环境加载与发布审查 |
 | tests/ | 离线回归，包括模拟HTTP/SSH依赖的Live代码路径 |
 | test-results/ | 发布仅保留明确白名单内的固定图和小型测试夹具；新任务输出默认不入Git |
@@ -127,11 +139,11 @@ Pop-Location
 
 ## 发布与协作
 
-本次一键启动分支`feat/live-demo-launcher`以`main`的`71854aa`为基准，独立发布，不合并main。已经克隆main的队友可执行：
+本次交付分支`codex/semantic-lite`以原Basic分支的`48fcd3c`为基准，独立发布，不合并main。已经克隆main的队友可执行：
 
 ```powershell
-git fetch origin
-git switch --track origin/feat/live-demo-launcher
+git fetch origin refs/heads/codex/semantic-lite:refs/remotes/origin/codex/semantic-lite
+git switch --track origin/codex/semantic-lite
 ```
 
 切换前先保存自己的改动，不使用强制切换。安装依赖及本机凭据后，按上文启动。新电脑只要求安装Python3.13和OpenSSH客户端，不要求创建原开发者的磁盘目录。干净目录验证使用已验收的依赖环境，不等同于在全新系统重新安装依赖成功。公开仓库未自行添加开源许可证，代码和素材的进一步分发遵循团队约定。

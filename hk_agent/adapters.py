@@ -247,11 +247,13 @@ class PairAnalyzer:
 
 class CommercialModel:
     """Joint visual measurement in one call. No tools, code execution or retry."""
+    request_limit = 5
+
     def __init__(self, *, budget, permit_api=False, timeout=60, max_tokens=1536, audit=None, request_guard=None):
         if not permit_api:
             raise AgentFault('API_NOT_AUTHORIZED', 'Hybrid calls require explicit approval')
-        if isinstance(budget, bool) or not isinstance(budget, int) or not 1 <= budget <= 5:
-            raise AgentFault('INVALID_CONFIG', 'Hybrid request budget must be 1..5')
+        if isinstance(budget, bool) or not isinstance(budget, int) or not 1 <= budget <= self.request_limit:
+            raise AgentFault('INVALID_CONFIG', f'Hybrid request budget must be 1..{self.request_limit}')
         if not os.environ.get('DASHSCOPE_API_KEY'):
             raise AgentFault('MISSING_API_KEY', 'DASHSCOPE_API_KEY must be set in the process environment')
         number(timeout, 'API timeout', 1, 60)
@@ -268,11 +270,6 @@ class CommercialModel:
             self.request_guard.ensure_api_available()
 
     def compare(self, current, target, subject):
-        self.ensure_available()
-        key = os.environ['DASHSCOPE_API_KEY']
-        base = os.environ.get('MCP_API_BASE', 'https://dashscope.aliyuncs.com/compatible-mode/v1').rstrip('/')
-        if not base.startswith('https://'):
-            raise AgentFault('INVALID_CONFIG', 'Commercial API requires HTTPS')
         prompt = ('Compare the first CURRENT and second TARGET image for the requested subject. '
                   'Measure BOTH compositions from pixels; do not assume a centered subject. '
                   'Image origin is top-left, X right, Y down. Return only JSON: '
@@ -281,6 +278,14 @@ class CommercialModel:
                   '"unsupported_requirements":[]}. Numbers must be finite in [0,1]. '
                   'Subject must equal the supplied name. Only center and height ratio are controlled in basic mode. '
                   'If the subject cannot be measured, return an error object; do not invent coordinates. Subject: '+subject)
+        return self._send_pair(current, target, prompt)
+
+    def _send_pair(self, current, target, prompt):
+        self.ensure_available()
+        key = os.environ['DASHSCOPE_API_KEY']
+        base = os.environ.get('MCP_API_BASE', 'https://dashscope.aliyuncs.com/compatible-mode/v1').rstrip('/')
+        if not base.startswith('https://'):
+            raise AgentFault('INVALID_CONFIG', 'Commercial API requires HTTPS')
         content = [{'type': 'text', 'text': prompt}]
         for image in (current, target):
             path = Path(image)

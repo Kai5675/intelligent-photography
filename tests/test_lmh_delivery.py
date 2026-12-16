@@ -34,9 +34,15 @@ class DeliveryTests(unittest.TestCase):
     def test_selected_source_is_preserved_and_old_unpack_trees_are_gone(self):
         with (VENDOR/'docs/deliveries/v3.3r2-20261209/versions.csv').open(encoding='utf-8-sig',newline='') as file:
             entries=list(csv.DictReader(file))
-        self.assertEqual(self.tools.identity['sha256'], entries[0]['sha256'])
+        # The upstream inventory stays immutable. Pin both sides of the local fork.
+        delta = read_json(VENDOR/'semantic-version.json')['changes']
+        self.assertEqual(set(delta), {'agent_tools.py', 'interfaces/tools.json', 'interfaces/tools.zh.json'})
+        self.assertEqual(self.tools.identity['sha256'], delta['agent_tools.py']['sha256'])
         for entry in entries:
-            self.assertEqual(hashlib.sha256((VENDOR/entry['target_path']).read_bytes()).hexdigest(),entry['sha256'])
+            path = entry['target_path']
+            pin = delta.get(path, {'base': entry['sha256'], 'sha256': entry['sha256']})
+            self.assertEqual(pin['base'], entry['sha256'])
+            self.assertEqual(hashlib.sha256((VENDOR/path).read_bytes()).hexdigest(), pin['sha256'])
         self.assertFalse((VENDOR/'json').exists())
         self.assertFalse((VENDOR/'scene.json').exists())
         self.assertFalse(list(VENDOR.rglob('backup_*')))
