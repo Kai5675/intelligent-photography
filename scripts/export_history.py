@@ -4,9 +4,14 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import sys
 from PIL import Image
 
 DEV = Path(__file__).resolve().parents[1]
+
+
+sys.path.insert(0, str(DEV))
+from hk_agent.photo_display import actions_list, describe, outcome
 
 
 def read(path):
@@ -76,8 +81,9 @@ def export(path, key, strategy, scene, target, summary, out):
         if coach and i==len(rows)-1:
             require([x['sha256'] for x in asks[-1]]==expected, 'Correction mismatch')
         img = photo(Path(cap['image']),digest,out)
-        incoming = motion(steps[i-1]) if i else '初始机位'
-        next_step = motion(steps[i]) if i<len(steps) else ''
+        actions = actions_list(steps[i-1]) if i else []
+        incoming = ' → '.join(motion(a) for a in actions) or '初始机位'
+        next_step = ' → '.join(motion(a) for a in actions_list(steps[i])) if i<len(steps) else ''
         if coach:
             status = ('步骤通过' if checks[i-1]['is_achieved'] else '步骤未通过') if i else '初始规划'
             vision = checks[i-1]['feedback'] if i else guide['analysis']
@@ -97,15 +103,16 @@ def export(path, key, strategy, scene, target, summary, out):
                 vision += '模型估计的中心与高度占比为 '+str(a['center'])+'、'+str(a['height_ratio'])+'，目标为 '+str(b['center'])+'、'+str(b['height_ratio'])+'。'
             why = ('观察面与二维构图均达标。' if sem else '中心及高度占比进入容差。')
             if next_step:
-                why = steps[i].get('why') or '依据本轮观察面差异采用模型环绕建议，路径校验通过。'
+                why = actions_list(steps[i])[0].get('why') or '依据本轮观察面差异采用模型环绕建议，路径校验通过。'
         err = row.get('errors') or [row['absolute_composition_error'][k] for k in ('x','y','height_ratio')]
-        frames.append(dict(image=img,action=incoming,next=next_step,why=why,vision=vision,
+        frames.append(dict(image=img,action=incoming,actions=[{k:v for k,v in a.items() if k in ('name','value','operation','amount','unit')} for a in actions],
+                           guidance=[describe(a) for a in actions],camera={k:cap['camera'][k] for k in ('pose','lens_mm')},next=next_step,why=why,vision=vision,
                            view=status,error=err,pose=row.get('pose_error'),
                            passed=row.get('composition_pass',row.get('pass_2d')),
                            score=row.get('pixel_score',row.get('score'))))
     stop = result.get('reason') or result['status']
     return dict(id=key,strategy=strategy,scene=scene,target=ref,summary=summary,frames=frames,
-                stop=stop,api=len(asks),tokens=sum(tokens),actions=budget['actions'],
+                outcome=outcome(stop, bool(steps)),stop=stop,api=len(asks),tokens=sum(tokens),actions=budget['actions'],
                 renders=budget['renders'],seconds=result.get('elapsed') or result['elapsed_seconds'])
 
 

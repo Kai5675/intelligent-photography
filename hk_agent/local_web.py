@@ -1,5 +1,10 @@
 """Loopback-only Gradio front end for the same local runner as the CLI."""
 import argparse
+import base64
+from functools import lru_cache
+from html import escape
+from . import photo_movie as movies
+from .photo_display import describe as describe_action, executed, outcome
 from io import BytesIO
 import json
 import os
@@ -144,11 +149,71 @@ def snapshot(view, job):
             v['result'] = str(path)
     else:
         v['busy'] = True
+    present(v, state)
+    if not v['busy'] and 'movie_note' not in v:
+        try:
+            v['movie_plan'] = movies.live_plan(job.output)
+            v['movie_note'] = '可按实际执行轨迹生成。'
+        except (OSError, ValueError, KeyError, TypeError, SystemExit, RuntimeError):
+            v['movie_note'] = '缺少可核验的完整运动轨迹，无法生成视频。'
     return v
+
+
+def present(v, state):
+    groups = executed(state)
+    # Keep earlier receipts when a terminal transport error contains only its reason.
+    labels = v.setdefault('labels', {})
+    for cid, actions in groups.items():
+        labels[cid] = [describe_action(a) for a in actions]
+    reason = state.get('stop_reason')
+    v['headline'] = outcome(reason,bool(labels)) if reason else '摄影中'
+    if reason and reason != 'USER_STOPPED':
+        v['control_note'] = '本次运行记录已保留。'
+    lines = [f"第{i}轮　"+'　→　'.join(labels[cid]) for i,cid in enumerate(v['captures']) if cid in labels]
+    v['guide'] = ('**实际完成**\n\n'+'\n\n'.join(lines)) if lines else '尚无已确认的摄影动作。'
+    if not reason:
+        rows = state.get('actions') or []
+        decision = (state.get('decisions') or [{}])[-1]
+        if rows and not rows[-1].get('after') and rows[-1].get('validation',{}).get('ok'):
+            v['guide'] = '**校验通过 · 等待执行回图**　'+describe_action(rows[-1]['action'])+'\n\n'+v['guide']
+        elif decision.get('action') and decision.get('capture_id') == (state.get('current') or {}).get('capture_id'):
+            v['guide'] = '**待校验的动作**　'+describe_action(decision['action'])+'\n\n'+v['guide']
+        if decision.get('proposed_degrees') and decision.get('capture_id') == (state.get('current') or {}).get('capture_id'):
+            v['guide'] += '\n\n模型建议　'+describe_action({'name':'orbit','value':decision['proposed_degrees']})
+
+
+@lru_cache(maxsize=24)
+def inline_photo(filename):
+    return 'data:image/png;base64,'+base64.b64encode(Path(filename).read_bytes()).decode('ascii')
+
+
+def timeline_html(v):
+    cards = []
+    for i,(cid,(path,_)) in enumerate(zip(v['captures'],v['history'])):
+        labels = v.get('labels',{}).get(cid, ['初始机位' if not i else '等待执行回执'])
+        caption = '　→　'.join(escape(s) for s in labels)
+        title = '初始照片' if not i else f'第{i}轮'
+        cards.append(f'<figure><details><summary aria-label="放大或收起{title}"><img src="{inline_photo(path)}" alt="{title}"></summary></details><figcaption><b>{title}</b><br>{caption}</figcaption></figure>')
+    return '<div class="filmstrip">'+''.join(cards)+'</div>' if cards else '<p>尚无摄影照片。</p>'
+
+
+LOCAL_CSS = """
+#guide {background:#edf7f5;border-left:4px solid #087c74;border-radius:8px;padding:15px 20px}
+#timeline .filmstrip {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}
+#timeline figure {margin:0;overflow:hidden;border:1px solid #d7e2e6;border-radius:12px;background:white}
+#timeline figcaption {padding:10px 14px;color:#243b4a}
+#timeline summary {list-style:none;cursor:zoom-in}
+#timeline img {display:block;width:100%;height:auto;object-fit:contain}
+#timeline details[open] summary {position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0c2234ed;cursor:zoom-out}
+#timeline details[open] img {max-width:94vw;max-height:90vh}
+"""
+
 
 
 def create_app(controller, case, strategy, mode):
     from .demo import gr
+    if strategy != 'semantic-lite':
+        raise ValueError('本地网页仅开放Semantic-Lite策略。')
     def options(c,s):
         return [(TASKS[m],m) for m in choices(c,s)]
 
@@ -168,54 +233,61 @@ def create_app(controller, case, strategy, mode):
     with gr.Blocks(title='HK · 本地实时摄影',analytics_enabled=False) as app:
         session = gr.State(value=lambda:uuid.uuid4().hex)
         view = gr.State(value=blank())
-        gr.Markdown('# HK · 本地实时摄影\nBlender　 /　 Qwen4-Max　 ·　 每次只执行一步，依据新图继续判断。',elem_id='hero')
+        gr.Markdown('# HK · 智能摄影\n本地实时摄影　/　Semantic-Lite × Blender',elem_id='hero')
         with gr.Row():
             scene = gr.Dropdown([(v,k) for k,v in CASES.items()],value=case,label='场景与预设目标',elem_id='scene')
-            policy = gr.Radio([('Semantic-Lite','semantic-lite'),('Basic','basic')],value=strategy,label='决策策略',elem_id='strategy')
             task = gr.Radio(options(case,strategy),value=mode,label='摄影任务',elem_id='task')
-        detail = gr.Markdown(info,elem_id='detail')
-        status = gr.Markdown('**就绪 · 等待开始**',elem_id='status')
-        with gr.Row(equal_height=True):
-            current = gr.Image(label='当前画面 · 本次实际渲染',interactive=False,height=315,elem_id='current')
-            target = gr.Image(value=preset,label='目标图片 · 预设或上传',interactive=False,height=315,elem_id='target')
-        with gr.Accordion('更换目标图片 · 可选',open=False):
-            upload = gr.File(type='binary',file_types=['.png','.jpg','.jpeg'],label='同场景、同尺寸 PNG / JPEG（≤10MB），移除后使用预设',elem_id='upload')
-            confirm = gr.Checkbox(value=False,label='确认上传图来自同一场景、相同主体及焦距，且符合所选观察面任务。')
+        with gr.Accordion('更换目标照片',open=False):
+            upload = gr.File(type='binary',file_types=['.png','.jpg','.jpeg'],label='同场景、同尺寸的目标照片（≤10MB）',elem_id='upload')
+            confirm = gr.Checkbox(value=False,label='确认上传图来自同一场景、相同主体及焦距，且符合所选摄影任务。')
         with gr.Row():
             start = gr.Button('开始摄影',variant='primary',elem_id='start-task')
             stop = gr.Button('停止任务',interactive=False,elem_id='stop-task')
             reset = gr.Button('重置界面',elem_id='reset-task')
-        note = gr.Markdown('点击开始将渲染并向模型发送当前图与目标图，产生实际费用。',elem_id='notice')
-        budget = gr.Markdown('尚未消耗预算。',elem_id='budget')
-        metrics = gr.Markdown('等待构图测量。',elem_id='metrics')
-        with gr.Row():
-            with gr.Column(scale=3):
-                gr.Markdown('### 视觉判断与摄影过程')
-                analysis = gr.Markdown('等待本轮模型判断。',elem_id='vision')
-                notes = gr.Markdown('尚未开始。',elem_id='process-notes')
-            with gr.Column(scale=2):
-                final = gr.Image(label='最终实际机位 · 有效回图',interactive=False,height=235,elem_id='final')
-                summary = gr.Markdown('任务结束后显示停止原因。',elem_id='task-result')
-                download = gr.File(label='结构化任务记录 JSON',interactive=False)
-        gallery = gr.Gallery(label='逐轮摄影历史',columns=4,rows=1,fit_columns=False,height=260,object_fit='contain',interactive=False)
-        table = gr.Dataframe(headers=['轮次','已执行动作','水平误差','垂直误差','高度占比误差','像素相似度'],interactive=False)
-        gr.Markdown('构图误差来自模型测量。观察面匹配不能保证完整三维机位一致。像素相似度仅供参考。')
+        status = gr.Markdown('**就绪 · 等待开始**',elem_id='status')
+        note = gr.Markdown('开始摄影将渲染并向模型发送当前照片和目标照片。',elem_id='notice')
+        with gr.Row(equal_height=True):
+            initial = gr.Image(label='初始照片',interactive=False,height=250)
+            current = gr.Image(label='当前 / 实际最终照片',interactive=False,height=250,elem_id='current')
+            target = gr.Image(value=preset,label='目标照片',interactive=False,height=250,elem_id='target')
+        gr.Markdown('### 摄影动作')
+        guide = gr.Markdown('等待第一张照片。',elem_id='guide')
+        gr.Markdown('### 运镜视频')
+        movie_note = gr.Markdown('完成摄影后，可根据已执行的动作轨迹连续重建视频。')
+        generate = gr.Button('生成运镜视频',interactive=False)
+        movie = gr.Video(label='运镜视频 · 可播放或下载',interactive=False,visible=False,buttons=['download'])
+        gr.Markdown('### 逐轮摄影照片')
+        gallery = gr.HTML('<p>尚无摄影照片。</p>',elem_id='timeline')
+        with gr.Accordion('技术详情 · 模型判断、校验、误差与成本',open=False):
+            detail = gr.Markdown(info,elem_id='detail')
+            budget = gr.Markdown('尚未消耗预算。',elem_id='budget')
+            analysis = gr.Markdown('等待模型判断。',elem_id='vision')
+            metrics = gr.Markdown('等待构图测量。',elem_id='metrics')
+            notes = gr.Markdown('尚未开始。',elem_id='process-notes')
+            summary = gr.Markdown('任务结束后显示详细停止原因。',elem_id='task-result')
+            table = gr.Dataframe(headers=['轮次','已执行动作','水平误差','垂直误差','高度占比误差','像素相似度'],interactive=False)
+            download = gr.File(label='结构化任务记录 JSON',interactive=False)
         timer = gr.Timer(.5)
 
-        controls = [scene,policy,task,upload,confirm]
-        outputs = [view,current,status,note,budget,analysis,metrics,notes,final,summary,download,gallery,table,
-                   start,stop,reset,*controls]
+        controls = [scene,task,upload,confirm]
+        outputs = [view,current,status,note,budget,analysis,metrics,notes,initial,summary,download,gallery,table,
+                   guide,generate,movie_note,movie,start,stop,reset,*controls]
         def render(v):
             active = v['busy']
             enabled = gr.update(interactive=not active)
-            return [v,v['current'],f"**{v['status']}**　 ·　第{v['round']}轮",v['control_note'],v['budgets'],
-                    v['analysis'],v['metrics'],'\n\n'.join(v['notes']) or '尚未开始。',v['final'],v['summary'],
-                    v['result'],v['history'],v['rows'],enabled,gr.update(interactive=active),enabled,
-                    *[gr.update(interactive=not active) for _ in controls]]
+            plan = v.get('movie_plan')
+            msg, path = movies.status(plan) if plan else (v.get('movie_note','完成摄影后可生成视频。'),None)
+            return [v,v['current'],f"**{v.get('headline',v['status'])}**　 ·　第{v['round']}轮",v['control_note'],v['budgets'],
+                    v['analysis'],v['metrics'],'\n\n'.join(v['notes']) or '尚未开始。',v['history'][0][0] if v['history'] else None,v['summary'],
+                    v['result'],timeline_html(v),v['rows'],v.get('guide','等待执行记录。'),
+                    gr.update(interactive=bool(plan and not path and movies.available() and not msg.startswith('生成中'))),
+                    msg,gr.update(value=str(path) if path else None,visible=bool(path)),
+                    enabled,gr.update(interactive=active),enabled,*[gr.update(interactive=not active) for _ in controls]]
 
-        def begin(owner,c,s,m,data,ok):
+
+        def begin(owner,c,m,data,ok):
             try:
-                job, ref = controller.start_local(owner,c,s,m,data,ok)
+                job, ref = controller.start_local(owner,c,strategy,m,data,ok)
             except AgentFault as exc:
                 return [str(exc) if x is note else gr.skip() for x in outputs]+[gr.skip()]
             v = blank()
@@ -225,15 +297,24 @@ def create_app(controller, case, strategy, mode):
 
         def poll(owner,v):
             job = controller.jobs.get(owner)
-            if not job or v.get('job_id') != job.output.name or not v['busy']:
+            if not job or v.get('job_id') != job.output.name:
+                return [gr.skip() for _ in outputs]
+            if not v['busy']:
+                plan = v.get('movie_plan')
+                if plan:
+                    msg, path = movies.status(plan)
+                    if msg != v.get('last_movie_status'):
+                        v = dict(v,last_movie_status=msg)
+                        return render(v)
                 return [gr.skip() for _ in outputs]
             if job.updates.empty() and not job.done.is_set():
                 elapsed = int(time.monotonic() - job.started_at)
-                return [f"**{v['status']}**　 ·　第{v['round']}轮　 ·　{elapsed} 秒" if out is status
+                return [f"**{v.get('headline','摄影中')}**　 ·　第{v['round']}轮　 ·　{elapsed} 秒" if out is status
                         else gr.skip() for out in outputs]
             return render(snapshot(v,job))
 
-        def change(owner,c,s):
+        def change(owner,c):
+            s = strategy
             try:
                 controller.reset(owner)
                 ref, text = describe(c,s)
@@ -254,10 +335,15 @@ def create_app(controller, case, strategy, mode):
         events = dict(queue=False,api_name=False)
         start.click(begin,[session,*controls],[*outputs,target],**events)
         stop.click(controller.stop,session,note,**events)
-        for widget in (scene,policy):
-            widget.input(change,[session,scene,policy],[*outputs,target,detail],**events)
-        reset.click(change,[session,scene,policy],[*outputs,target,detail],**events)
+        scene.input(change,[session,scene],[*outputs,target,detail],**events)
+        reset.click(change,[session,scene],[*outputs,target,detail],**events)
         upload.change(preview,[scene,upload],[target,confirm],**events)
+        def make_movie(owner,v):
+            job = controller.jobs.get(owner)
+            if not job or job.output.name != v.get('job_id') or v['busy'] or not v.get('movie_plan'):
+                return '没有已结束且具备有效轨迹的任务。'
+            return movies.generate(v['movie_plan'])
+        generate.click(make_movie,[session,view],movie_note,**events)
         timer.tick(poll,[session,view],outputs,show_progress='hidden',**events)
     return app
 
@@ -265,7 +351,7 @@ def create_app(controller, case, strategy, mode):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--case',choices=CASES,default='ab')
-    parser.add_argument('--strategy',choices=['basic','semantic-lite'],default='semantic-lite')
+    parser.add_argument('--strategy',choices=['semantic-lite'],default='semantic-lite')
     parser.add_argument('--mode',choices=TASKS)
     parser.add_argument('--no-browser',action='store_true')
     args = parser.parse_args()
@@ -292,7 +378,7 @@ def main():
         app = create_app(controller,args.case,args.strategy,mode)
         app.launch(server_name='127.0.0.1',server_port=port,share=False,prevent_thread_lock=True,
                    max_file_size='10mb',footer_links=[],mcp_server=False,enable_monitoring=False,
-                   css=CSS+' #budget {font-weight:600;color:#0c766a} #process-notes {max-height:480px}',
+                   css=CSS+LOCAL_CSS,
                    theme=gr.themes.Soft(primary_hue='teal',neutral_hue='slate',
                        font=['Microsoft YaHei','Segoe UI','sans-serif']))
         url = f'http://127.0.0.1:{port}'

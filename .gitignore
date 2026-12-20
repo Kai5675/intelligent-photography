@@ -403,3 +403,11 @@ credentials.json
 !/tests/test_local_web.py
 !/scripts/model-env.ps1
 !/configs/web.json
+!/hk_agent/photo_display.py
+!/hk_agent/photo_movie.py
+!/scripts/photo_movie_worker.py
+!/scripts/history_web.py
+!/tests/test_photo_presentation.py
+!/history/media/
+/history/media/*
+!/history/media/Waterspeed-AB-orbit.mp4

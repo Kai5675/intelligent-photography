@@ -32,7 +32,18 @@ if ($Mode -eq 'history') {
         if (!(Test-Path -LiteralPath (Join-Path $root "history/$($match.Value)") -PathType Leaf)) { throw '缺少历史图片，请重新获取完整 history 目录。' }
     }
     if ($CheckOnly -or $NoBrowser) { Write-Host "HISTORY_READY $page"; return }
-    Invoke-Item -LiteralPath $page
+    # The static viewer remains available on a machine without project Python.
+    try { $viewerPython = & (Join-Path $PSScriptRoot 'project-python.ps1') } catch { Invoke-Item -LiteralPath $page; return }
+    $oldMovieExe = $env:HK_BLENDER_EXE
+    $oldProject = $env:HK_LOCAL_PROJECT
+    try {
+        if (-not $env:HK_LOCAL_PROJECT) { $env:HK_LOCAL_PROJECT = & (Join-Path $PSScriptRoot 'project-python.ps1') -MainRoot }
+        try { $env:HK_BLENDER_EXE = & (Join-Path $PSScriptRoot 'run-local-blender.ps1') -ResolveOnly } catch { $env:HK_BLENDER_EXE = $null }
+        & $viewerPython -B (Join-Path $PSScriptRoot 'history_web.py')
+    } finally {
+        $env:HK_BLENDER_EXE = $oldMovieExe
+        $env:HK_LOCAL_PROJECT = $oldProject
+    }
     return
 }
 $python = & (Join-Path $PSScriptRoot 'project-python.ps1')
@@ -69,6 +80,7 @@ try {
     & $python -B -c "import importlib.util,sys;sys.exit(0 if importlib.util.find_spec('gradio') else 1)"
     if ($LASTEXITCODE -ne 0) { throw '请先安装 requirements-demo.txt 网页依赖。' }
     if ($CheckOnly) { return }
+    if ($Strategy -eq 'basic') { throw '本地网页仅开放Semantic-Lite。Basic请使用 scripts/semantic_lite.py --local --strategy basic。' }
     & (Join-Path $PSScriptRoot 'model-env.ps1')
     $webArgs = @('-u','-B','-X','utf8','-m','hk_agent.local_web','--strategy',$Strategy.ToLowerInvariant(),'--case',$Case.ToLowerInvariant(),'--mode',$Task.ToLowerInvariant())
     if ($NoBrowser) { $webArgs += '--no-browser' }

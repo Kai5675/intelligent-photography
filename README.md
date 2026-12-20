@@ -5,10 +5,10 @@
 |选项|如何使用|需要准备|
 |---|---|---|
 |1　历史实验|六组真实记录、逐轮浏览、三方对照。可直接打开 [history/index.html](history/index.html)|全套图片已随Git提供，浏览器即可，断网可看|
-|2　本地实时|选Basic或Semantic-Lite、汽车或白陶、摄影任务及目标图。点击“开始摄影”才会渲染和计费|Python 3.13、requirements-demo.txt、本地Blender、场景包、Qwen4-Max权限|
+|2　本地实时|使用Semantic-Lite，选择汽车或白陶、摄影任务及目标图。点击“开始摄影”才会渲染和计费|Python 3.13、requirements-demo.txt、本地Blender、场景包、Qwen4-Max权限|
 |3　远程实时|确认REMOTE后打开原Gradio网页，默认Mock，手动选择Live|原HK专用场景，Basic。需配置工作站、SSH、SFTP、模型及相关依赖|
 
-[D7下载页](https://github.com/Kai5675/intelligent-photography/releases/tag/semantic-lite-d7) · [完整离线网页](https://github.com/Kai5675/intelligent-photography/releases/download/semantic-lite-d7/history-full.zip) · [本地场景包](https://github.com/Kai5675/intelligent-photography/releases/download/semantic-lite-d7/local-scenes.zip)
+[D7下载页](https://github.com/Kai5675/intelligent-photography/releases/tag/semantic-lite-d7) · [完整离线网页](https://github.com/Kai5675/intelligent-photography/releases/download/semantic-lite-d7/history-full.zip) [Waterspeed A→B纯运镜视频](https://github.com/Kai5675/intelligent-photography/releases/download/semantic-lite-d7/Waterspeed-AB-orbit.mp4) · [本地场景包](https://github.com/Kai5675/intelligent-photography/releases/download/semantic-lite-d7/local-scenes.zip)
 
 **下载不要重复。** 已克隆本分支只需将local-scenes.zip解压到仓库根目录。只看历史可单独下载history-full.zip，解压后打开history/index.html。两个包都不含密钥。旧waterspeed-images.zip已不需要。缺少本地场景不影响历史展示和原远程链路。
 

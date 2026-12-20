@@ -57,3 +57,11 @@ dialog::backdrop{background:#0d2232cc}
 [hidden]{display:none!important}.panel>.photos{margin-top:0}.controls>.accent{margin-left:auto}
 
 .missing{display:block;padding:1em;color:inherit;background:#8882}#asset-note{margin-bottom:1em}
+
+.timeline {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:18px;margin-top:12px}
+.timeline figure{background:#f3f6f8;border-radius:10px;overflow:hidden}
+.timeline figcaption{display:block;padding:8px 12px;font-weight:400}.timeline figcaption button{width:auto;color:#006e65;font-weight:650}
+.timeline figcaption button[aria-pressed=true]{text-decoration:underline}.timeline img{object-fit:contain}
+.guide{padding-left:24px}.guide li{margin:7px 0}.guide small{color:#006e65;font-weight:650}
+.player video{display:block;max-width:100%;width:640px;border-radius:10px;margin:12px 0 4px;background:#142838}
+a,summary{color:#006e65}summary{cursor:pointer;font-weight:650}details[open]>summary{margin-bottom:12px}

@@ -2,11 +2,11 @@
 
 ## 先看结果
 
-下载或克隆 `semantic-lite` 后，直接在浏览器打开 [history/index.html](../history/index.html)，或双击根目录的“启动摄影.cmd”选历史展示。默认打开白陶。页面只读，断网可用，无需安装Python、Blender或配置密钥。GitHub代码浏览页不能直接演示网页。
+下载或克隆 `semantic-lite` 后，直接在浏览器打开 [history/index.html](../history/index.html)，或双击根目录的“启动摄影.cmd”选历史展示。默认打开Waterspeed A→B的Semantic-Lite最终轮。页面只读，断网可用，无需安装Python、Blender或配置密钥。GitHub代码浏览页不能直接演示网页。
 
-[D7下载页](https://github.com/Kai5675/intelligent-photography/releases/tag/semantic-lite-d7) · [完整离线网页](https://github.com/Kai5675/intelligent-photography/releases/download/semantic-lite-d7/history-full.zip) · [本地场景包](https://github.com/Kai5675/intelligent-photography/releases/download/semantic-lite-d7/local-scenes.zip)
+[D7下载页](https://github.com/Kai5675/intelligent-photography/releases/tag/semantic-lite-d7) · [完整离线网页](https://github.com/Kai5675/intelligent-photography/releases/download/semantic-lite-d7/history-full.zip) [Waterspeed A→B纯运镜视频](https://github.com/Kai5675/intelligent-photography/releases/download/semantic-lite-d7/Waterspeed-AB-orbit.mp4) · [本地场景包](https://github.com/Kai5675/intelligent-photography/releases/download/semantic-lite-d7/local-scenes.zip)
 
-克隆项目后六组实测数据和图片都能直接查看。无需额外的汽车图片包。需要本地摄影只下载local-scenes.zip并解压到项目根目录。只需演示时也可以单独解压history-full.zip。先看“三方对照”，再点“查看逐轮记录”。点击缩略图切换、点击大图查看原图。最后一张始终对应真实终点。
+克隆项目后六组实测数据和图片都能直接查看。无需额外的汽车图片包。需要本地摄影只下载local-scenes.zip并解压到项目根目录。只需演示时也可以单独解压history-full.zip。先看“三方对照”，再点“查看逐轮记录”。点击轮次切换、点击照片查看原图。最后一张始终对应真实终点。
 
 ## 解决了什么问题
 
@@ -47,7 +47,7 @@ Set-Location intelligent-photography
 .\启动摄影.cmd -Mode history
 ```
 
-日常先按[本地说明](semantic-lite.md)安装依赖、准备资产和本机Blender路径。选择菜单2打开本地Gradio网页，在网页中切换策略、场景与任务。可使用预设或上传同场景的目标图，点击开始才真实渲染和调用模型。下列命令只检查配置，去掉最后的检查参数并按提示确认才启动。Basic只做构图。汽车可用ab、ba。远程只开放原HK专用场景的Basic网页，先按[原Demo指南](team-setup.md)安装网页和SFTP依赖，配置workstation和可信主机身份。公网端口只在个人SSH配置中修改。菜单3确认REMOTE后才连接，网页默认Mock。远程检查不代表已连通。
+日常先按[本地说明](semantic-lite.md)安装依赖、准备资产和本机Blender路径。选择菜单2打开本地Gradio网页，网页固定使用Semantic-Lite，可切换场景与任务。可使用预设或上传同场景的目标图，点击开始才真实渲染和调用模型。下列命令只检查配置，去掉最后的检查参数并按提示确认才启动。Basic只做构图。汽车可用ab、ba。远程只开放原HK专用场景的Basic网页，先按[原Demo指南](team-setup.md)安装网页和SFTP依赖，配置workstation和可信主机身份。公网端口只在个人SSH配置中修改。菜单3确认REMOTE后才连接，网页默认Mock。远程检查不代表已连通。
 
 ```powershell
 .\启动摄影.cmd -Mode local -Strategy semantic-lite -Case ab -Task match_view -CheckOnly

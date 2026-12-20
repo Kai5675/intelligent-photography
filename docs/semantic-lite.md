@@ -12,7 +12,7 @@
 .\启动摄影.cmd -Mode remote -Strategy basic -CheckOnly
 ```
 
-本地策略和摄影任务分开选择。Basic只支持 `composition_only`。Semantic-Lite也支持纯构图，汽车ab及ba默认 `match_view`，白陶vase默认 `keep_view`。这两条汽车路线参考面不同，因此不用于保持观察面。白陶参考只做同面精调，场景未授权环绕。不支持的组合会在启动前拒绝，不自动切换到远程。
+本地网页固定使用Semantic-Lite；Basic可通过原CLI运行，只支持 `composition_only`。Semantic-Lite也支持纯构图，汽车ab及ba默认 `match_view`，白陶vase默认 `keep_view`。这两条汽车路线参考面不同，因此不用于保持观察面。白陶参考只做同面精调，场景未授权环绕。不支持的组合会在启动前拒绝，不自动切换到远程。
 
 本地入口先核对可执行文件、场景与目标哈希、主体绑定和配置，再显示预算。点击网页“开始摄影”才启动单次真实运行，使用进程中的模型配置，密钥缺失时可从当前工程未跟踪的.env加载。Basic最多5次请求、4个动作、5张图，Semantic-Lite最多6次请求、5个动作、6张图。每次写入独立的 `runs/local/<日期时间>-<案例>-<策略>-<唯一编号>/`，目录会显示在终端。查看run_result.json、captures.json、executions下的PNG及native/result.json。日常运行不占用历史take编号，不自动评估或更新历史网页。
 
@@ -30,13 +30,13 @@ if (!(Test-Path configs/blender.local.json)) { Copy-Item configs/blender.example
 
 ### 获取场景和图片
 
-[D7下载页](https://github.com/Kai5675/intelligent-photography/releases/tag/semantic-lite-d7) · [完整离线网页](https://github.com/Kai5675/intelligent-photography/releases/download/semantic-lite-d7/history-full.zip) · [本地场景包](https://github.com/Kai5675/intelligent-photography/releases/download/semantic-lite-d7/local-scenes.zip)
+[D7下载页](https://github.com/Kai5675/intelligent-photography/releases/tag/semantic-lite-d7) · [完整离线网页](https://github.com/Kai5675/intelligent-photography/releases/download/semantic-lite-d7/history-full.zip) [Waterspeed A→B纯运镜视频](https://github.com/Kai5675/intelligent-photography/releases/download/semantic-lite-d7/Waterspeed-AB-orbit.mp4) · [本地场景包](https://github.com/Kai5675/intelligent-photography/releases/download/semantic-lite-d7/local-scenes.zip)
 
 程序不自动下载。完整仓库已有六组记录和21张图片。只看历史的人无需本地场景，也无需Python。使用本地摄影的队友将local-scenes.zip解压到仓库根目录，保留目录结构。已有旧原件可继续使用，请勿覆盖。两个新场景只清理了内嵌的本机路径，启动时按版本校验哈希，文件变动会拒绝运行。
 
 |包名|独立用途|字节数|SHA256|
 |---|---|---:|---|
-|history-full.zip|无仓库时单独解压，打开history/index.html|4066180|64ce1c77e4f84edd45dc204e3f995f4d7ff665627a31182878e986949a06b849|
+|history-full.zip|无仓库时单独解压，打开history/index.html|5532999|0f5276a95be4dd6b8e377a006bb7c19409e3b3072ef8f667e50518bf3adf9a44|
 |local-scenes.zip|本地摄影的两份场景，目标图已在仓库内|4835019|49cc78adc31690d6951a9ad5a405e6b9587d49846c202f86176ac792611d8712|
 
 ```powershell
@@ -72,7 +72,8 @@ Expand-Archive .\local-scenes.zip -DestinationPath .
 
 ## 本地网页操作
 
-1. 启动本地模式后浏览器自动打开，终端显示实际地址。默认从127.0.0.1的7870～7879中选空闲端口，重复启动同一项目会提示使用已有窗口。可传 `-NoBrowser` 手动打开。历史模式无需常驻进程。
-2. 选择场景与预设目标，再选择策略和任务。切换场景或策略会清除上传和上次结果。汽车要求480×270、37mm，白陶要求512×512、44mm。自定义目标请上传10MB以内单张PNG或JPEG。系统核对格式、尺寸并去除元数据，使用者确认同场景、同主体、同镜头及观察面要求。系统无法单靠图像可靠证明来源或可达性。
+1. 启动本地模式后浏览器自动打开，终端显示实际地址。默认从127.0.0.1的7870～7879中选空闲端口，重复启动同一项目会提示使用已有窗口。可传 `-NoBrowser` 手动打开。直接打开history/index.html即可离线浏览。菜单在安装项目Python时提供回环服务，以便按需生成历史视频。
+2. 选择场景、预设目标和摄影任务。切换场景会清除上传和上次结果。汽车要求480×270、37mm，白陶要求512×512、44mm。自定义目标请上传10MB以内单张PNG或JPEG。系统核对格式、尺寸并去除元数据，使用者确认同场景、同主体、同镜头及观察面要求。系统无法单靠图像可靠证明来源或可达性。
 3. 点击开始会实际发送图片并计费。查看当前图、目标图、模型判断、构图误差、动作和逐轮表格。请求、渲染和动作分别计数。停止等待在途操作，不强制终止Blender。任务结束可下载结构化JSON，最终图只显示最后有效机位。重置不删除日志。关浏览器不会停任务，先停止并等任务结束，再在主控终端按Ctrl+C。
-4. 本地网页由hk_agent/local_web.py调用与CLI相同的运行函数，复用DemoJob及事件队列。模型请求、相机回执和结构化状态分别留在model_requests.jsonl、executions和native中，勿将原始资料公开。远程仍由原demo_service.py负责，只接受已验收的HK专用场景。
+4. 已有视频可直接播放、下载。需要生成时，在带本机服务的历史页或实时任务结束后的“运镜视频”中点击生成。需要已校验的场景、回读轨迹与本机Blender。摄影指导只采用带有效回图的执行动作。生成按轨迹缓存于runs/videos；补渲染使用独立进程。Coach轨迹暂未适配其独立执行工具。
+5. 本地网页由hk_agent/local_web.py调用与CLI相同的运行函数，复用DemoJob及事件队列。模型请求、相机回执和结构化状态分别留在model_requests.jsonl、executions和native中，勿将原始资料公开。远程仍由原demo_service.py负责，只接受已验收的HK专用场景。
